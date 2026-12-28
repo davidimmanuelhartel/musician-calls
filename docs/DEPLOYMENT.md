@@ -55,3 +55,7 @@ A saved reply or correction schedules an email in the language of the reply page
 
 ## Selection confirmations
 On successful selection, Tutti emails the selected player's saved address if it still matches the directory. Resend acceptance is recorded in responses.confirmation_sent_at. This does not track delivery or opens. For the resend.dev test sender, set TUTTI_TEST_RECIPIENT to the account owner's email. Other addresses get a manual draft on the dashboard. For general delivery configure TUTTI_EMAIL_FROM on a verified domain and redeploy. The test recipient setting is ignored for verified senders.
+
+## Tutti subdomain
+
+The Vercel project accepts `tutti.davidhartel.com` alongside `musician-calls.vercel.app`. Both callback URLs are allowed in Supabase. Sign-in must finish on the host that started the session. Keep the existing APP_URL until DNS, HTTPS and sign-in on the custom origin have been checked. The production email sender changes separately after Resend verification. Namecheap manages the parent DNS zone. Use Vercel's project-specific CNAME for `tutti` and Resend's sending records on their separate child hosts. Preserve the parent domain's existing mail settings.

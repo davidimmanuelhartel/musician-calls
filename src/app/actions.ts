@@ -6,6 +6,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
+import { authOrigin } from '@/lib/auth-origin';
 import { callSchema, eventTimes, responseSchema, safeNext } from '@/lib/domain';
 import { isLocale, type Locale } from '@/lib/i18n';
 import { configured, currentUser, supabaseAdmin, supabaseServer } from '@/lib/supabase/server';
@@ -19,7 +20,10 @@ export async function sendMagicLink(
     return { error: 'required' };
   if (!configured() || !process.env.APP_URL) return { error: 'configuration' };
   const db = await supabaseServer();
-  const target = new URL('/auth/confirm', process.env.APP_URL);
+  const target = new URL(
+    '/auth/confirm',
+    authOrigin((await headers()).get('origin'), process.env.APP_URL),
+  );
   target.searchParams.set('locale', locale);
   target.searchParams.set('next', safeNext(next, locale));
   const { error } = await db.auth.signInWithOtp({

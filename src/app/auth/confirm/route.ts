@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase/server';
 import { isLocale } from '@/lib/i18n';
+import { authOrigin } from '@/lib/auth-origin';
 import { safeNext } from '@/lib/domain';
 export async function GET(request: NextRequest) {
   const p = request.nextUrl.searchParams;
@@ -15,7 +16,10 @@ export async function GET(request: NextRequest) {
       ? await db.auth.exchangeCodeForSession(code)
       : { error: true };
   const next = safeNext(p.get('next'), locale);
-  const url = new URL(result.error ? `/${locale}/login` : next, process.env.APP_URL || request.url);
+  const url = new URL(
+    result.error ? `/${locale}/login` : next,
+    authOrigin('https://' + request.headers.get('host'), process.env.APP_URL || request.url),
+  );
   if (result.error) {
     // A sign-in retry must still lead back to the original ensemble invitation.
     url.searchParams.set('error', p.get('provider') === 'google' ? 'googleError' : 'linkError');
