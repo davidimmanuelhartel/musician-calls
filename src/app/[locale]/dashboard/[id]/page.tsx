@@ -1,4 +1,3 @@
-import { confirmationEmail } from '@/lib/reply-email';
 import { canEmailPlayer } from '@/lib/notify-reply';
 import { CallTicket } from '@/components/call-ticket';
 import Link from 'next/link';
@@ -9,7 +8,11 @@ import { currentUser } from '@/lib/supabase/server';
 import { getCall, getResponses, getEnsemble, getSubstitutes, requestSender } from '@/lib/data';
 import { callStatus } from '@/lib/domain';
 import { InviteSubstitutes } from '@/components/invite-substitutes';
-import { SelectMusician } from '@/components/select-musician';
+import {
+  ConfirmationProvider,
+  ConfirmationDraft,
+  SelectMusician,
+} from '@/components/select-musician';
 export default async function Manage({
   params,
 }: {
@@ -33,7 +36,6 @@ export default async function Manage({
       : null;
   }
   const recipient = selected && !selected.confirmation_sent_at && matchingEmail(selected);
-  const draft = recipient && confirmationEmail({ ...call, end_at: call.end_at ?? null }, locale);
   const groups = [
     { key: 'selected', label: t.selected, rows: responses.filter((r) => r.selected) },
     {
@@ -53,106 +55,109 @@ export default async function Manage({
     },
   ];
   return (
-    <div className="page">
-      <Link className="back" href={`/${locale}/ensembles/${call.ensemble_id}?view=requests`}>
-        <ArrowLeft />
-        {t.ensembleBack}
-      </Link>
-      <div className="detail-layout">
-        <div>
-          <CallTicket call={call} locale={locale} />
-          <Link className="text-link view-details" href={`/${locale}/calls/${id}`}>
-            {t.publicPage}
-            <ArrowUpRight />
-          </Link>
-        </div>
-        <div className="call-actions">
-          {status === 'filled' &&
-            selected &&
-            (selected.confirmation_sent_at ? (
-              <div role="status" className="alert success">
-                {t.confirmationSent}
-              </div>
-            ) : (
-              <div role="status" className="alert">
-                {t.confirmationManual}
-                {recipient && draft && (
-                  <div style={{ marginTop: 12 }}>
-                    <a
-                      className="button small"
-                      href={`mailto:${encodeURIComponent(recipient).replace('%40', '@')}?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(draft.text)}`}
-                    >
-                      {t.openDraft}
-                    </a>
-                  </div>
-                )}
-              </div>
-            ))}
-          {status === 'open' && (!call.direct_recipient || !responses.length) && (
-            <InviteSubstitutes
-              locale={locale}
-              call={{
-                id,
-                ensemble_id: call.ensemble_id,
-                ensemble_name: call.ensemble_name,
-                position: call.position,
-                instrument: call.instrument,
-                call_at: call.call_at,
-                end_at: call.end_at,
-              }}
-              direct={!!call.direct_recipient}
-              details={sender ? { sender, venue: call.venue } : undefined}
-              substitutes={
-                call.direct_recipient
-                  ? substitutes.filter((s) => s.id === call.direct_recipient)
-                  : substitutes
-              }
-            />
-          )}
-        </div>
-      </div>
-      <section className="responses">
-        <h2 style={{ fontSize: 28 }}>
-          {t.responses} ({responses.length})
-        </h2>
-        {!responses.length && (
-          <div className="empty">
-            <h3>{t.noResponses}</h3>
-            <p>{t.noResponsesText}</p>
+    <ConfirmationProvider key={id}>
+      <div className="page">
+        <Link className="back" href={`/${locale}/ensembles/${call.ensemble_id}?view=requests`}>
+          <ArrowLeft />
+          {t.ensembleBack}
+        </Link>
+        <div className="detail-layout">
+          <div>
+            <CallTicket call={call} locale={locale} />
+            <Link className="text-link view-details" href={`/${locale}/calls/${id}`}>
+              {t.publicPage}
+              <ArrowUpRight />
+            </Link>
           </div>
-        )}
-        {groups
-          .filter((g) => g.rows.length)
-          .map((group) => (
-            <section key={group.key} style={{ marginTop: 30 }}>
-              <p className="eyebrow">
-                {group.label} ({group.rows.length})
-              </p>
-              {group.rows.map((r) => (
-                <article className="response-card" key={r.id}>
-                  <div className="response-head">
-                    <h3>{r.name}</h3>
-                    <span className={`badge ${group.key}`}>{group.label}</span>
-                  </div>
-                  <div className="contact-links">
-                    {r.email && <a href={`mailto:${r.email}`}>{r.email}</a>}
-                    {r.phone && <a href={`tel:${r.phone.replace(/[^+\d]/g, '')}`}>{r.phone}</a>}
-                  </div>
-                  {r.message && <blockquote>{r.message}</blockquote>}
-                  {status === 'open' && r.availability === 'available' && r.substitute_id && (
-                    <SelectMusician
-                      locale={locale}
-                      callId={id}
-                      responseId={r.id}
-                      name={r.name}
-                      automatic={canEmailPlayer(matchingEmail(r))}
-                    />
+          <div className="call-actions">
+            {status === 'filled' &&
+              selected &&
+              (selected.confirmation_sent_at ? (
+                <div role="status" className="alert success">
+                  {t.confirmationSent}
+                </div>
+              ) : (
+                <div role="status" className="alert">
+                  {t.confirmationManual}
+                  {recipient && (
+                    <div style={{ marginTop: 12 }}>
+                      <ConfirmationDraft
+                        responseId={selected.id}
+                        recipient={recipient}
+                        locale={locale}
+                        call={{ ...call, end_at: call.end_at ?? null }}
+                      />
+                    </div>
                   )}
-                </article>
+                </div>
               ))}
-            </section>
-          ))}
-      </section>
-    </div>
+            {status === 'open' && (!call.direct_recipient || !responses.length) && (
+              <InviteSubstitutes
+                locale={locale}
+                call={{
+                  id,
+                  ensemble_id: call.ensemble_id,
+                  ensemble_name: call.ensemble_name,
+                  position: call.position,
+                  instrument: call.instrument,
+                  call_at: call.call_at,
+                  end_at: call.end_at,
+                }}
+                direct={!!call.direct_recipient}
+                details={sender ? { sender, venue: call.venue } : undefined}
+                substitutes={
+                  call.direct_recipient
+                    ? substitutes.filter((s) => s.id === call.direct_recipient)
+                    : substitutes
+                }
+              />
+            )}
+          </div>
+        </div>
+        <section className="responses">
+          <h2 style={{ fontSize: 28 }}>
+            {t.responses} ({responses.length})
+          </h2>
+          {!responses.length && (
+            <div className="empty">
+              <h3>{t.noResponses}</h3>
+              <p>{t.noResponsesText}</p>
+            </div>
+          )}
+          {groups
+            .filter((g) => g.rows.length)
+            .map((group) => (
+              <section key={group.key} style={{ marginTop: 30 }}>
+                <p className="eyebrow">
+                  {group.label} ({group.rows.length})
+                </p>
+                {group.rows.map((r) => (
+                  <article className="response-card" key={r.id}>
+                    <div className="response-head">
+                      <h3>{r.name}</h3>
+                      <span className={`badge ${group.key}`}>{group.label}</span>
+                    </div>
+                    <div className="contact-links">
+                      {r.email && <a href={`mailto:${r.email}`}>{r.email}</a>}
+                      {r.phone && <a href={`tel:${r.phone.replace(/[^+\d]/g, '')}`}>{r.phone}</a>}
+                    </div>
+                    {r.message && <blockquote>{r.message}</blockquote>}
+                    {status === 'open' && r.availability === 'available' && r.substitute_id && (
+                      <SelectMusician
+                        locale={locale}
+                        callId={id}
+                        responseId={r.id}
+                        name={r.name}
+                        hasEmail={!!matchingEmail(r)}
+                        automatic={canEmailPlayer(matchingEmail(r))}
+                      />
+                    )}
+                  </article>
+                ))}
+              </section>
+            ))}
+        </section>
+      </div>
+    </ConfirmationProvider>
   );
 }

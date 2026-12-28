@@ -84,7 +84,8 @@ export function replyEmail(
 
 type ConfirmationDetails = RequestDetails & { venue: string; address: string | null };
 
-export function confirmationEmail(call: ConfirmationDetails, locale: Locale) {
+export function confirmationEmail(call: ConfirmationDetails, locale: Locale, note = '') {
+  const message = note.trim();
   const da = locale === 'da';
   const label = da ? 'Bekræftet' : 'Confirmed';
   const headline = da ? 'Pladsen er din!' : 'You’re in!';
@@ -97,6 +98,7 @@ export function confirmationEmail(call: ConfirmationDetails, locale: Locale) {
   const text = [
     headline,
     '',
+    ...(message ? [message, ''] : []),
     part,
     ensemble,
     when,
@@ -109,7 +111,14 @@ export function confirmationEmail(call: ConfirmationDetails, locale: Locale) {
   return {
     subject,
     text,
-    html: ticketHtml(call, locale, { headline, label, answer: 'available', hint, location }),
+    html: ticketHtml(call, locale, {
+      headline,
+      message,
+      label,
+      answer: 'available',
+      hint,
+      location,
+    }),
   };
 }
 

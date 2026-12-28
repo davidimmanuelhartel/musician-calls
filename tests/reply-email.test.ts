@@ -103,3 +103,15 @@ test('personal invitation preserves line breaks, escapes markup and allows an em
     invitationEmail(data, 'en', 'https://example.org'),
   );
 });
+test('confirmation notes stay in the body and preserve line breaks safely', () => {
+  const data = { ...call, venue: 'Hall', address: null };
+  const note = 'Room 3 & 4\n<sheet music> https://example.org/music';
+  for (const locale of ['en', 'da'] as const) {
+    const standard = confirmationEmail(data, locale);
+    const mail = confirmationEmail(data, locale, note);
+    assert.equal(mail.subject, standard.subject);
+    assert.ok(mail.text.includes(note));
+    assert.match(mail.html, /Room 3 &amp; 4<br>&lt;sheet music&gt; https:\/\/example.org\/music/);
+    assert.deepEqual(confirmationEmail(data, locale, '  '), standard);
+  }
+});

@@ -4,6 +4,13 @@ import type { Substitute } from './substitutes';
 
 export const invitationMessageLimit = 500;
 
+export function defaultConfirmationMessage(name: string, locale: Locale) {
+  const first = name.trim().split(/\s+/)[0];
+  return locale === 'da'
+    ? `Hej ${first}, tak fordi du træder til!`
+    : `Hi ${first}, thanks for filling in!`;
+}
+
 export function defaultInvitationMessage(name: string, locale: Locale) {
   const first = name.trim().split(/\s+/)[0];
   return locale === 'da'

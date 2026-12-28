@@ -108,7 +108,12 @@ export function canEmailPlayer(email: string | null) {
 }
 
 // Called only after select_musician has atomically filled the position.
-export async function notifySelection(callId: string, responseId: string, locale: Locale) {
+export async function notifySelection(
+  callId: string,
+  responseId: string,
+  locale: Locale,
+  message: string,
+) {
   try {
     const { RESEND_API_KEY, TUTTI_EMAIL_FROM } = process.env;
     if (!RESEND_API_KEY || !TUTTI_EMAIL_FROM) return;
@@ -142,7 +147,11 @@ export async function notifySelection(callId: string, responseId: string, locale
     if (contact.data?.email !== r.email) return;
     const sent = await sendEmail(
       RESEND_API_KEY,
-      { ...confirmationEmail(request.data, locale), from: TUTTI_EMAIL_FROM, to: [r.email] },
+      {
+        ...confirmationEmail(request.data, locale, message),
+        from: TUTTI_EMAIL_FROM,
+        to: [r.email],
+      },
       'confirmation/' + responseId,
     );
     if (sent) {
