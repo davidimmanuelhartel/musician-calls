@@ -139,7 +139,7 @@ export function RemoveMember({
   name: string;
 }) {
   const t = dictionary(locale);
-  const router = useRouter();
+
   const dialog = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -176,7 +176,6 @@ export function RemoveMember({
                 if (result.error) setError(result.error);
                 else {
                   dialog.current?.close();
-                  router.refresh();
                 }
               } catch {
                 setError('genericError');

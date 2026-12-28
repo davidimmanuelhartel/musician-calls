@@ -1,6 +1,5 @@
 'use client';
 import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
-import { useRouter } from 'next/navigation';
 import { dictionary, type Dictionary, type Locale } from '@/lib/i18n';
 import { selectMusician } from '@/app/actions';
 import { defaultConfirmationMessage, invitationMessageLimit } from '@/lib/invitation';
@@ -62,7 +61,7 @@ export function SelectMusician({
   const dialog = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const router = useRouter();
+
   return (
     <>
       <button
@@ -119,7 +118,6 @@ export function SelectMusician({
                 if (result.error) setError(result.error);
                 else {
                   dialog.current?.close();
-                  router.refresh();
                 }
               } catch {
                 setError('genericError');

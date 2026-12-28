@@ -1,7 +1,6 @@
 'use client';
 import { QuickRequest, type RequestVenue } from './quick-request';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { dictionary, instruments, type Locale } from '@/lib/i18n';
 import { type Substitute, substituteSchema } from '@/lib/substitutes';
 import { saveSubstitute, removeSubstitute } from '@/app/substitute-actions';
@@ -19,8 +18,7 @@ export function SubstituteDirectory({
   const ensembleId = ensemble.id;
   const [sent, setSent] = useState('');
   const [player, setPlayer] = useState<Substitute | null>(null);
-  const t = dictionary(locale),
-    router = useRouter();
+  const t = dictionary(locale);
   const [editing, setEditing] = useState<string | null>(null);
   const [values, setValues] = useState({ name: '', instrument: '', phone: '', email: '' });
   const [busy, setBusy] = useState(false),
@@ -98,7 +96,6 @@ export function SubstituteDirectory({
               if (result.error) setError(t.genericError);
               else {
                 setEditing(null);
-                router.refresh();
               }
             } catch {
               setError(t.genericError);
@@ -230,7 +227,6 @@ export function SubstituteDirectory({
                           if (r.error) setError(t.genericError);
                           else {
                             if (editing === s.id) setEditing(null);
-                            router.refresh();
                           }
                         } catch {
                           setError(t.genericError);

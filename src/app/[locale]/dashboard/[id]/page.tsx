@@ -25,10 +25,12 @@ export default async function Manage({
   const call = await getCall(id);
   if (!call || !(await getEnsemble(call.ensemble_id))) notFound();
   const t = dictionary(locale);
-  const responses = await getResponses([id]);
-  const substitutes = await getSubstitutes(call.ensemble_id, call.instrument);
+  const [responses, substitutes, sender] = await Promise.all([
+    getResponses([id]),
+    getSubstitutes(call.ensemble_id, call.instrument),
+    call.direct_recipient ? requestSender(id) : undefined,
+  ]);
   const status = callStatus(call);
-  const sender = call.direct_recipient ? await requestSender(id) : undefined;
   const selected = responses.find((r) => r.selected);
   function matchingEmail(r: (typeof responses)[number]) {
     return substitutes.some((s) => s.id === r.substitute_id && s.email === r.email)

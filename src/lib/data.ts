@@ -33,7 +33,10 @@ export async function getResponses(callIds: string[]): Promise<MusicianResponse[
 export async function myEnsembles() {
   const db = await supabaseServer();
   // RLS returns only workspaces to which the signed-in user belongs.
-  const { data, error } = await db.from('ensembles').select('*').order('name');
+  const { data, error } = await db
+    .from('ensembles')
+    .select('id,name,owner_id,venue,rehearsal_days,rehearsal_start,rehearsal_end')
+    .order('name');
   if (error) throw error;
   return data;
 }
@@ -44,16 +47,22 @@ export async function getEnsemble(id: string) {
   if (error) throw error;
   return data;
 }
-export async function ensembleCalls(id: string): Promise<Call[]> {
-  if (!(await getEnsemble(id))) return [];
+// RLS limits both tables to members. The list needs availability, not reply text.
+export async function ensembleCalls(id: string) {
   const db = await supabaseServer();
   const { data, error } = await db
     .from('calls')
-    .select('*')
+    .select(
+      'id,direct_recipient,position,instrument,call_at,end_at,event_at,status,responses(availability)',
+    )
     .eq('ensemble_id', id)
     .order('published_at', { ascending: false });
   if (error) throw error;
-  return data as Call[];
+  return data.map((call) => ({
+    ...call,
+    event_at: call.event_at ?? call.call_at,
+    status: call.status as Call['status'],
+  }));
 }
 export async function getRoster(id: string) {
   const db = await supabaseServer();

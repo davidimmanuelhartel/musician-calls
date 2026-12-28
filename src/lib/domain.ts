@@ -171,7 +171,7 @@ export function safeNext(next: string | null, locale: Locale) {
   return fallback;
 }
 
-export function splitCalls(calls: Call[], now = Date.now()) {
+export function splitCalls<T extends Pick<Call, 'event_at'>>(calls: T[], now = Date.now()) {
   const upcoming = calls
     .filter((c) => Date.parse(c.event_at) > now)
     .sort((a, b) => Date.parse(a.event_at) - Date.parse(b.event_at));

@@ -1,3 +1,5 @@
+import { z } from 'zod';
+import { EnsembleTabs } from '@/components/ensemble-tabs';
 import { ScheduleButton } from '@/components/rehearsal-schedule';
 import { regularLabel } from '@/lib/rehearsals';
 import Image from 'next/image';
@@ -8,7 +10,7 @@ import { notFound, redirect } from 'next/navigation';
 import { UserRound, ArrowUpRight, ArrowLeft, LockKeyhole } from 'lucide-react';
 import { dictionary, isLocale, instrumentName } from '@/lib/i18n';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
-import { getEnsemble, ensembleCalls, getResponses, getRoster, getSubstitutes } from '@/lib/data';
+import { getEnsemble, ensembleCalls, getRoster, getSubstitutes } from '@/lib/data';
 import { splitCalls, callStatus, dateLabel, timeRange } from '@/lib/domain';
 import { InviteMembers, RemoveMember } from '@/components/ensemble-access';
 export const metadata = { robots: { index: false, follow: false } };
@@ -30,20 +32,21 @@ export default async function EnsemblePage({
     redirect(
       `/${locale}/login?next=${encodeURIComponent(tab === 'substitutes' ? base : base + '?view=' + tab)}`,
     );
-  const ensemble = await getEnsemble(id);
+  if (!z.uuid().safeParse(id).success) notFound();
+  // These reads all use the signed-in member's session. RLS and ensemble_roster
+  // check membership independently, and no panel renders without the ensemble.
+  const db = await supabaseServer();
+  const [ensemble, { data: profile }, substitutes, calls, members] = await Promise.all([
+    getEnsemble(id),
+    db.from('organizer_profiles').select('instrument').eq('id', user.id).maybeSingle(),
+    getSubstitutes(id),
+    ensembleCalls(id),
+    getRoster(id),
+  ]);
   if (!ensemble) notFound();
   const t = dictionary(locale);
   const owner = ensemble.owner_id === user.id;
-
-  const calls = tab === 'requests' ? await ensembleCalls(id) : [];
-  const members = tab === 'members' ? await getRoster(id) : [];
-  const db = await supabaseServer();
-  const [{ data: profile }, substitutes] = await Promise.all([
-    db.from('organizer_profiles').select('name,instrument').eq('id', user.id).maybeSingle(),
-    tab === 'substitutes' || tab === 'requests' ? getSubstitutes(id) : Promise.resolve([]),
-  ]);
   const names = new Map(substitutes.map((s) => [s.id, s.name]));
-  const responses = await getResponses(calls.map((c) => c.id));
   const { upcoming, past, now } = splitCalls(calls);
   const chairs = readSeating(ensemble.seating);
   const links = {
@@ -53,7 +56,7 @@ export default async function EnsemblePage({
     settings: t.settingsTab,
   };
   const renderCall = (call: (typeof calls)[number]) => {
-    const rows = responses.filter((r) => r.call_id === call.id);
+    const rows = call.responses;
     return (
       <Link
         className="dashboard-row tappable"
@@ -142,136 +145,135 @@ export default async function EnsemblePage({
           {profile?.instrument && <span> · {instrumentName(profile.instrument, locale)}</span>}
         </Link>
       </div>
-      <nav className="ensemble-nav" aria-label={ensemble.name}>
-        {Object.entries(links).map(([key, title]) => (
-          <Link
-            key={key}
-            href={key === 'substitutes' ? base : base + '?view=' + key}
-            aria-current={tab === key ? 'page' : undefined}
-          >
-            {title}
-          </Link>
-        ))}
-      </nav>
-      {tab === 'requests' && (
-        <>
-          {upcoming.length ? (
-            upcoming.map(renderCall)
-          ) : (
-            <section className="ensemble-empty">
-              <div>
-                <h2>{t.noRequests}</h2>
-                <Link className="text-link" href={base}>
-                  {t.startFromList} →
-                </Link>
-              </div>
-              <Image src="/art/trio.png" width={210} height={210} alt="" />
-            </section>
-          )}
-          {!!past.length && (
-            <details className="history">
-              <summary>
-                {t.pastCalls} ({past.length})
-              </summary>
-              {past.map(renderCall)}
-            </details>
-          )}
-        </>
-      )}
-      {tab === 'substitutes' && (
-        <div id="substitutes">
-          <SubstituteDirectory
-            locale={locale}
-            ensemble={{
-              id,
-              name: ensemble.name,
-              venue: ensemble.venue,
-              rehearsal_days: ensemble.rehearsal_days,
-              rehearsal_start: ensemble.rehearsal_start,
-              rehearsal_end: ensemble.rehearsal_end,
-            }}
-            preferred={profile?.instrument}
-            substitutes={substitutes}
-          />
-        </div>
-      )}
-      {tab === 'members' && (
-        <>
-          {owner && (
-            <InviteMembers
-              key={members.map((member) => member.user_id).join(':')}
-              locale={locale}
-              ensembleId={id}
-            />
-          )}
-          <section className="form-panel">
-            <h2>
-              {t.members} ({members.length})
-            </h2>
-            {members.map((member) => (
-              <div className="member-row" key={member.user_id}>
-                <div>
-                  <strong>{member.name}</strong>
-                  <p className="hint">
-                    {member.user_id === ensemble.owner_id ? t.owner : t.member}
-                  </p>
-                </div>
-                {owner && member.user_id !== user.id && (
-                  <RemoveMember
-                    locale={locale}
-                    ensembleId={id}
-                    memberId={member.user_id}
-                    name={member.name}
-                  />
-                )}
-              </div>
-            ))}
-          </section>
-        </>
-      )}
-      {tab === 'settings' && (
-        <>
-          <section className="form-panel">
-            <h2>{t.sharedDefaults}</h2>
-            <div className="saved-defaults">
-              <strong>{ensemble.venue}</strong>
-              {ensemble.rehearsal_start && (
-                <span>
-                  {t.rehearsal} · {regularLabel(ensemble, locale)}
-                </span>
+      <EnsembleTabs
+        key={base}
+        base={base}
+        name={ensemble.name}
+        labels={links}
+        panels={{
+          requests: (
+            <>
+              {upcoming.length ? (
+                upcoming.map(renderCall)
+              ) : (
+                <section className="ensemble-empty">
+                  <div>
+                    <h2>{t.noRequests}</h2>
+                    <Link className="text-link" href={base}>
+                      {t.startFromList} →
+                    </Link>
+                  </div>
+                  <Image src="/art/trio.png" width={210} height={210} alt="" />
+                </section>
               )}
-              {ensemble.address && <span>{ensemble.address}</span>}
+              {!!past.length && (
+                <details className="history">
+                  <summary>
+                    {t.pastCalls} ({past.length})
+                  </summary>
+                  {past.map(renderCall)}
+                </details>
+              )}
+            </>
+          ),
+          substitutes: (
+            <div id="substitutes">
+              <SubstituteDirectory
+                locale={locale}
+                ensemble={{
+                  id,
+                  name: ensemble.name,
+                  venue: ensemble.venue,
+                  rehearsal_days: ensemble.rehearsal_days,
+                  rehearsal_start: ensemble.rehearsal_start,
+                  rehearsal_end: ensemble.rehearsal_end,
+                }}
+                preferred={profile?.instrument}
+                substitutes={substitutes}
+              />
             </div>
-            {owner ? (
-              <Link
-                className="button secondary small"
-                style={{ marginTop: 16 }}
-                href={`/${locale}/ensembles/${id}/edit`}
-              >
-                {t.editEnsemble}
-              </Link>
-            ) : (
-              <p className="hint">{t.memberDefaults}</p>
-            )}
-          </section>
-
-          <details className="form-panel history">
-            <summary>
-              {t.seating} ({chairs.length})
-            </summary>
-            <p>{ensembleTypes[ensemble.ensemble_type as EnsembleType][locale === 'da' ? 1 : 0]}</p>
-            {chairs.length ? (
-              <ul>
-                {chairs.map((chair, index) => (
-                  <li key={index}>{chairLabel(chair, locale)}</li>
+          ),
+          members: (
+            <>
+              {owner && (
+                <InviteMembers
+                  key={members.map((member) => member.user_id).join(':')}
+                  locale={locale}
+                  ensembleId={id}
+                />
+              )}
+              <section className="form-panel">
+                <h2>
+                  {t.members} ({members.length})
+                </h2>
+                {members.map((member) => (
+                  <div className="member-row" key={member.user_id}>
+                    <div>
+                      <strong>{member.name}</strong>
+                      <p className="hint">
+                        {member.user_id === ensemble.owner_id ? t.owner : t.member}
+                      </p>
+                    </div>
+                    {owner && member.user_id !== user.id && (
+                      <RemoveMember
+                        locale={locale}
+                        ensembleId={id}
+                        memberId={member.user_id}
+                        name={member.name}
+                      />
+                    )}
+                  </div>
                 ))}
-              </ul>
-            ) : (
-              <p>{t.noSeating}</p>
-            )}
-          </details>
-        </>
-      )}
+              </section>
+            </>
+          ),
+          settings: (
+            <>
+              <section className="form-panel">
+                <h2>{t.sharedDefaults}</h2>
+                <div className="saved-defaults">
+                  <strong>{ensemble.venue}</strong>
+                  {ensemble.rehearsal_start && (
+                    <span>
+                      {t.rehearsal} · {regularLabel(ensemble, locale)}
+                    </span>
+                  )}
+                  {ensemble.address && <span>{ensemble.address}</span>}
+                </div>
+                {owner ? (
+                  <Link
+                    className="button secondary small"
+                    style={{ marginTop: 16 }}
+                    href={`/${locale}/ensembles/${id}/edit`}
+                  >
+                    {t.editEnsemble}
+                  </Link>
+                ) : (
+                  <p className="hint">{t.memberDefaults}</p>
+                )}
+              </section>
+
+              <details className="form-panel history">
+                <summary>
+                  {t.seating} ({chairs.length})
+                </summary>
+                <p>
+                  {ensembleTypes[ensemble.ensemble_type as EnsembleType][locale === 'da' ? 1 : 0]}
+                </p>
+                {chairs.length ? (
+                  <ul>
+                    {chairs.map((chair, index) => (
+                      <li key={index}>{chairLabel(chair, locale)}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>{t.noSeating}</p>
+                )}
+              </details>
+            </>
+          ),
+        }}
+      />
     </div>
   );
 }

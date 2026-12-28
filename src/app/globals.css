@@ -1681,3 +1681,26 @@ body:has(.request-sheet[open]) {
     font-size: 11px;
   }
 }
+
+.loading-page > div {
+  height: 72px;
+  margin-bottom: 16px;
+  background: #f6f5f2;
+  border-radius: 12px;
+}
+.loading-page > div:first-child {
+  width: 40%;
+  max-width: 320px;
+  height: 40px;
+  margin-bottom: 40px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loading-page {
+    animation: loading-pulse 1s ease-in-out infinite alternate;
+  }
+  @keyframes loading-pulse {
+    to {
+      opacity: 0.45;
+    }
+  }
+}
