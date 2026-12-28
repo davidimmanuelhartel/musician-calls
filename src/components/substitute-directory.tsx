@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { dictionary, instruments, instrumentName, type Locale } from '@/lib/i18n';
+import { dictionary, instruments, type Locale } from '@/lib/i18n';
 import { type Substitute, substituteSchema } from '@/lib/substitutes';
 import { saveSubstitute, removeSubstitute } from '@/app/substitute-actions';
 export function SubstituteDirectory({
@@ -15,7 +15,6 @@ export function SubstituteDirectory({
 }) {
   const t = dictionary(locale),
     router = useRouter();
-  const [filter, setFilter] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
   const [values, setValues] = useState({ name: '', instrument: '', phone: '', email: '' });
   const [busy, setBusy] = useState(false),
@@ -24,34 +23,32 @@ export function SubstituteDirectory({
     setEditing(s?.id || crypto.randomUUID());
     setValues({
       name: s?.name || '',
-      instrument: s?.instrument || filter,
+      instrument: s?.instrument || '',
       phone: s?.phone || '',
       email: s?.email || '',
     });
     setError('');
   }
-  const rows = substitutes.filter((s) => !filter || s.instrument === filter);
+  const groups = Object.entries(instruments)
+    .map(([key, names]) => ({
+      key,
+      label: names[locale === 'da' ? 1 : 0],
+      rows: substitutes.filter((s) => s.instrument === key),
+    }))
+    .filter((group) => group.rows.length)
+    .sort((a, b) => a.label.localeCompare(b.label, locale));
   return (
-    <section className="form-panel" style={{ marginTop: 28 }}>
+    <section className="form-panel">
       <div className="section-head">
         <h2>
           {t.substitutes} ({substitutes.length})
         </h2>
-        <button type="button" className="button secondary small" onClick={() => edit()}>
-          {t.addSubstitute}
-        </button>
+        {!editing && (
+          <button type="button" className="button small" onClick={() => edit()}>
+            {t.addSubstitute}
+          </button>
+        )}
       </div>
-      <label className="field">
-        {t.instrument}
-        <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-          <option value="">{t.allInstruments}</option>
-          {Object.entries(instruments).map(([key, names]) => (
-            <option key={key} value={key}>
-              {names[locale === 'da' ? 1 : 0]}
-            </option>
-          ))}
-        </select>
-      </label>
       {editing && (
         <form
           className="substitute-form"
@@ -130,7 +127,10 @@ export function SubstituteDirectory({
               <button
                 type="button"
                 className="button secondary small"
-                onClick={() => setEditing(null)}
+                onClick={() => {
+                  setError('');
+                  setEditing(null);
+                }}
               >
                 {t.cancel}
               </button>
@@ -143,47 +143,53 @@ export function SubstituteDirectory({
           {error}
         </p>
       )}
-      {!rows.length && <p className="hint">{t.noSubstitutes}</p>}
-      {rows.map((s) => (
-        <article className="substitute-row" key={s.id}>
-          <div>
-            <strong>{s.name}</strong>
-            <p className="hint">{instrumentName(s.instrument, locale)}</p>
-            <div className="contact-links">
-              {s.phone && <a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`}>{s.phone}</a>}
-              {s.email && <a href={`mailto:${s.email}`}>{s.email}</a>}
-            </div>
-          </div>
-          <div className="substitute-actions">
-            <button type="button" className="button secondary small" onClick={() => edit(s)}>
-              {t.editSubstitute}
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              className="button secondary small"
-              onClick={async () => {
-                if (!window.confirm(t.removeSubstituteConfirm)) return;
-                setBusy(true);
-                try {
-                  const r = await removeSubstitute(ensembleId, s.id);
-                  if (r.error) setError(t.genericError);
-                  else {
-                    if (editing === s.id) setEditing(null);
-                    router.refresh();
-                  }
-                } catch {
-                  setError(t.genericError);
-                } finally {
-                  setBusy(false);
-                }
-              }}
-            >
-              {t.removeSubstitute}
-            </button>
-          </div>
-        </article>
-      ))}
+      {!editing && !substitutes.length && <p className="hint">{t.noSubstitutes}</p>}
+      {!editing &&
+        groups.map(({ key, label, rows }) => (
+          <section key={key}>
+            <h3 className="instrument-group">{label}</h3>
+            {rows.map((s) => (
+              <article className="substitute-row" key={s.id}>
+                <div>
+                  <strong>{s.name}</strong>
+
+                  <div className="contact-links">
+                    {s.phone && <a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`}>{s.phone}</a>}
+                    {s.email && <a href={`mailto:${s.email}`}>{s.email}</a>}
+                  </div>
+                </div>
+                <div className="substitute-actions">
+                  <button type="button" className="button secondary small" onClick={() => edit(s)}>
+                    {t.editSubstitute}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    className="button secondary small"
+                    onClick={async () => {
+                      if (!window.confirm(t.removeSubstituteConfirm)) return;
+                      setBusy(true);
+                      try {
+                        const r = await removeSubstitute(ensembleId, s.id);
+                        if (r.error) setError(t.genericError);
+                        else {
+                          if (editing === s.id) setEditing(null);
+                          router.refresh();
+                        }
+                      } catch {
+                        setError(t.genericError);
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    {t.removeSubstitute}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </section>
+        ))}
     </section>
   );
 }

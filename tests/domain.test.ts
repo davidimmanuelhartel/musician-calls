@@ -92,3 +92,19 @@ test('publishing always requires an ensemble ID', () => {
   assert.equal(callSchema.safeParse(input).success, false);
   assert.equal(callSchema.safeParse({ ...input, ensemble_id: crypto.randomUUID() }).success, true);
 });
+
+test('rehearsal hours use Copenhagen time and keep the original expiry', () => {
+  const values = {
+    date: '2030-07-01',
+    call_time: '18:30',
+    end_time: '21:00',
+    performance_time: '',
+  };
+  const times = eventTimes(values, 0);
+  assert.equal(times.end_at, '2030-07-01T19:00:00Z');
+  assert.equal(times.performance_at, null);
+  assert.throws(() => eventTimes(values, Date.parse('2030-07-01T17:00:00Z')));
+  for (const end_time of ['18:30', '16:00'])
+    assert.throws(() => eventTimes({ ...values, end_time }, 0));
+  assert.throws(() => eventTimes({ ...values, performance_time: '21:30' }, 0));
+});

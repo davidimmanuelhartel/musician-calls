@@ -15,7 +15,7 @@ import { dictionary, isLocale, instrumentName } from '@/lib/i18n';
 import { getSubstitutes } from '@/lib/data';
 import { callAccess, privateAttachments } from '@/lib/call-access';
 import { InviteSubstitutes } from '@/components/invite-substitutes';
-import { callStatus, dateLabel, timeLabel, feeLabel } from '@/lib/domain';
+import { callStatus, dateLabel, timeLabel, timeRange, feeLabel } from '@/lib/domain';
 import { ResponseForm } from '@/components/response-form';
 export const dynamic = 'force-dynamic';
 export const metadata = { robots: { index: false, follow: false } };
@@ -68,6 +68,7 @@ export default async function Detail({
                   position: call.position,
                   instrument: call.instrument,
                   call_at: call.call_at,
+                  end_at: call.end_at,
                 }}
                 substitutes={substitutes}
               />
@@ -98,14 +99,14 @@ export default async function Detail({
               <CalendarDays />
               <div>
                 <small>{t.date}</small>
-                <strong>{dateLabel(call.event_at, locale)}</strong>
+                <strong>{dateLabel(call.call_at, locale)}</strong>
               </div>
             </div>
             <div className="fact">
               <Clock3 />
               <div>
                 <small>{t.callTime}</small>
-                <strong>{timeLabel(call.call_at, locale)}</strong>
+                <strong>{timeRange(call, locale)}</strong>
               </div>
             </div>
             {call.performance_at && (

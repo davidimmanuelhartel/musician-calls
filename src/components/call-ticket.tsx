@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { type Call, callStatus, dateLabel, timeLabel } from '@/lib/domain';
+import { type Call, callStatus, dateLabel, timeRange } from '@/lib/domain';
 import { dictionary, instrumentName, type Locale } from '@/lib/i18n';
 
 const artwork: Record<string, string> = {
@@ -19,7 +19,7 @@ export function CallTicket({ call, locale }: { call: Call; locale: Locale }) {
       label={status === 'open' ? t.privateCall : t[status]}
       when={
         <time dateTime={call.call_at}>
-          {dateLabel(call.call_at, locale)} · {timeLabel(call.call_at, locale)}
+          {dateLabel(call.call_at, locale)} · {timeRange(call, locale)}
         </time>
       }
     />

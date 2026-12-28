@@ -1,10 +1,10 @@
-import { dateLabel, timeLabel, type Call } from './domain';
+import { dateLabel, timeRange, type Call } from './domain';
 import { instrumentName, type Locale } from './i18n';
 import type { Substitute } from './substitutes';
 
 export type InvitationCall = Pick<
   Call,
-  'id' | 'ensemble_id' | 'ensemble_name' | 'position' | 'instrument' | 'call_at'
+  'id' | 'ensemble_id' | 'ensemble_name' | 'position' | 'instrument' | 'call_at' | 'end_at'
 >;
 
 export function invitationDrafts(
@@ -16,7 +16,7 @@ export function invitationDrafts(
 ) {
   const part = call.position || instrumentName(call.instrument, locale);
   const date = dateLabel(call.call_at, locale);
-  const time = timeLabel(call.call_at, locale);
+  const time = timeRange(call, locale);
   const subject = [call.ensemble_name, part, date].join(' · ').replace(/[\r\n]/g, ' ');
   const message =
     locale === 'da'

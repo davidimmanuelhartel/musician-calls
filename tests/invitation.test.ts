@@ -40,3 +40,23 @@ test('only available channels are offered and iOS uses its SMS separator', () =>
   assert.equal(sms.email, null);
   assert.match(sms.sms!, /^sms:\+4512345678&body=/);
 });
+
+test('email and SMS show the complete rehearsal time', () => {
+  const drafts = invitationDrafts(
+    'en',
+    {
+      id: '1',
+      ensemble_id: '2',
+      ensemble_name: 'Test',
+      instrument: 'violin',
+      position: null,
+      call_at: '2030-07-01T16:30:00Z',
+      end_at: '2030-07-01T19:00:00Z',
+    },
+    { name: 'Sam', phone: '+4512345678', email: 'sam@example.org' },
+    'https://example.org',
+    false,
+  );
+  for (const link of [drafts.email, drafts.sms])
+    assert.match(decodeURIComponent(link!), /18:30–21:00/);
+});

@@ -44,11 +44,15 @@ test('mobile: bilingual draft, PDF, verified publish, anonymous response, select
   await page.getByLabel('Ensemble name').fill(`Test Orchestra ${suffix}`);
   await page.getByLabel('Venue / location').fill('Frederiksberg Musikhus');
   await page.getByLabel('Your name').fill('Test Organizer');
+  await page.locator('[name=rehearsal_start]').fill('16:30');
+  await page.locator('[name=rehearsal_end]').fill('21:00');
   await page.getByRole('button', { name: 'Create an ensemble', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: `Test Orchestra ${suffix}`, exact: true }),
   ).toBeVisible();
   const ensembleUrl = page.url();
+  await page.getByRole('link', { name: 'Substitutes', exact: true }).click();
+  await expect(page.locator('#substitutes select')).toHaveCount(0);
   await page.getByRole('button', { name: 'Add substitute', exact: true }).click();
   const directoryForm = page.locator('.substitute-form');
   await directoryForm.getByLabel('Name').fill('David Musician');
@@ -64,7 +68,11 @@ test('mobile: bilingual draft, PDF, verified publish, anonymous response, select
   await page.getByLabel('Instrument', { exact: false }).selectOption('trombone');
   await page.getByLabel('Position / chair').fill('2nd Trombone');
   await page.getByLabel('Date', { exact: false }).fill(tomorrow);
-  await page.getByRole('textbox', { name: 'Time *', exact: true }).fill('16:30');
+  await page.getByRole('button', { name: 'Change time' }).click();
+  await expect(page.locator('[name=end_time]')).toHaveValue('21:00');
+  await page.locator('[name=call_time]').fill('18:00');
+  await page.getByRole('button', { name: /Use regular time/ }).click();
+  await page.locator('summary').filter({ hasText: 'Performance time' }).click();
   await page.getByLabel('Performance time').fill('19:30');
   await expect(page.getByLabel('Repertoire')).toHaveCount(0);
   await page
@@ -110,14 +118,14 @@ test('mobile: bilingual draft, PDF, verified publish, anonymous response, select
   await expect(sms).toHaveAttribute('href', /^sms:\+4512345678\?body=/);
   const draft = new URL((await sms.getAttribute('href'))!).searchParams.get('body')!;
   expect(draft).toContain('2nd Trombone');
-  expect(draft).toContain('16:30');
+  expect(draft).toContain('16:30–21:00');
   await page.locator('.invitation-link').screenshot({ path: 'test-results/invitation-mobile.png' });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
   const ticket = page.locator('.ticket');
   await expect(ticket.getByRole('heading', { name: '2nd Trombone' })).toBeVisible();
-  await expect(ticket.locator('time')).toContainText('16:30');
+  await expect(ticket.locator('time')).toContainText('16:30–21:00');
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     const card = (await ticket.boundingBox())!;
@@ -160,7 +168,7 @@ test('mobile: bilingual draft, PDF, verified publish, anonymous response, select
   await mp.goto(`${process.env.APP_URL}/en`);
   await expect(mp.getByText(`Test Orchestra ${suffix}`, { exact: true })).toHaveCount(0);
   await page.screenshot({ path: 'test-results/dashboard-mobile.png', fullPage: true });
-  await page.goto(ensembleUrl);
+  await page.goto(ensembleUrl + '?view=substitutes');
   page.once('dialog', (dialog) => dialog.accept());
   await page
     .locator('.substitute-row')

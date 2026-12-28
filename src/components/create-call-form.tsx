@@ -22,17 +22,19 @@ export function CreateCallForm({
 }) {
   const t = dictionary(locale);
   const chairs = readSeating(ensemble.seating);
+  const [editTime, setEditTime] = useState(false);
   const [customChair, setCustomChair] = useState(false);
   const router = useRouter();
   const scope = `call:${user.id}:${ensemble.id}`;
+  const defaults = ensembleDefaults(ensemble);
   const serializedDefaults = JSON.stringify({
     instrument: '',
     position: '',
     date: '',
-    call_time: '',
+    time_mode: 'regular',
     performance_time: '',
     repertoire: '',
-    ...ensembleDefaults(ensemble),
+    ...defaults,
   });
   const [values, setValues] = useState<Record<string, string>>({});
   const [files, setFiles] = useState<File[]>([]);
@@ -46,9 +48,15 @@ export function CreateCallForm({
     readDraft(scope)
       .then((d) => {
         if (!live) return;
+        // Older drafts had no mode or end time. Keep their manually entered start.
+        const draft = d?.values;
+        const custom = draft?.time_mode === 'custom' || (!draft?.time_mode && !!draft?.call_time);
         setValues({
           ...JSON.parse(serializedDefaults),
-          ...d?.values,
+          ...draft,
+          time_mode: custom ? 'custom' : 'regular',
+          call_time: custom ? draft?.call_time || '' : defaults.call_time,
+          end_time: custom ? draft?.end_time || '' : defaults.end_time,
           description: [d?.values.description, d?.values.repertoire].filter(Boolean).join('\n\n'),
           repertoire: '',
           id: d?.values.id || crypto.randomUUID(),
@@ -65,7 +73,7 @@ export function CreateCallForm({
     return () => {
       live = false;
     };
-  }, [scope, serializedDefaults]);
+  }, [scope, serializedDefaults, defaults.call_time, defaults.end_time]);
   useEffect(() => {
     if (!ready) return;
     let live = true;
@@ -85,7 +93,11 @@ export function CreateCallForm({
   }, [scope, values, files, ready]);
   function change(name: string, value: string) {
     setSaved(false);
-    setValues((v) => ({ ...v, [name]: value }));
+    setValues((v) => ({
+      ...v,
+      [name]: value,
+      ...(name === 'call_time' || name === 'end_time' ? { time_mode: 'custom' } : {}),
+    }));
   }
   function field(name: string, label: string, type = 'text', required = false, maxLength = 200) {
     return (
@@ -141,6 +153,13 @@ export function CreateCallForm({
     setBusy(true);
     try {
       const input = { ...values, ensemble_id: ensemble.id };
+      if (
+        values.end_time &&
+        (values.end_time <= values.call_time || values.performance_time > values.end_time)
+      ) {
+        setError('invalidEnd');
+        return;
+      }
       const parsed = callSchema.safeParse(input);
       if (!parsed.success) {
         setError('required');
@@ -289,9 +308,53 @@ export function CreateCallForm({
                 </>
               )}
               {field('date', t.date, 'date', true)}
-              {field('call_time', t.callTime, 'time', true)}
-              {field('performance_time', t.performance, 'time')}
+              {defaults.call_time &&
+              !editTime &&
+              values.call_time === defaults.call_time &&
+              values.end_time === defaults.end_time ? (
+                <div className="regular-time">
+                  <div>
+                    <strong>{t.rehearsal}</strong>
+                    <br />
+                    {values.call_time}–{values.end_time}
+                  </div>
+                  <button type="button" onClick={() => setEditTime(true)}>
+                    {t.changeTime}
+                  </button>
+                </div>
+              ) : (
+                <div>
+                  <div className="time-pair">
+                    {field('call_time', t.callTime, 'time', true)}
+                    {field('end_time', t.endTime, 'time')}
+                  </div>
+                  {defaults.call_time && (
+                    <div className="regular-time">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSaved(false);
+                          setEditTime(false);
+                          setError('');
+                          setValues((v) => ({
+                            ...v,
+                            time_mode: 'regular',
+                            call_time: defaults.call_time,
+                            end_time: defaults.end_time,
+                          }));
+                        }}
+                      >
+                        {t.useRegular} · {defaults.call_time}–{defaults.end_time}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
+            <details className="call-overrides" open={!!values.performance_time}>
+              <summary>{t.performance}</summary>
+              {field('performance_time', t.performance, 'time')}
+            </details>
             <p className="hint">{t.timezone}</p>
           </section>
           <section className="form-panel">
@@ -429,6 +492,7 @@ export function CreateCallForm({
             <>
               {values.date ? dateLabel(values.date + 'T12:00:00Z', locale) : t.date} ·{' '}
               {values.call_time || t.callTime}
+              {values.end_time && '–' + values.end_time}
             </>
           }
         />

@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { SubstituteDirectory } from '@/components/substitute-directory';
 import { readSeating, chairLabel, ensembleTypes, type EnsembleType } from '@/lib/seating';
@@ -6,27 +7,72 @@ import { Plus, ArrowUpRight, ArrowLeft, LockKeyhole } from 'lucide-react';
 import { dictionary, isLocale, instrumentName } from '@/lib/i18n';
 import { currentUser } from '@/lib/supabase/server';
 import { getEnsemble, ensembleCalls, getResponses, getRoster, getSubstitutes } from '@/lib/data';
-import { callStatus, dateLabel, timeLabel } from '@/lib/domain';
+import { splitCalls, callStatus, dateLabel, timeRange } from '@/lib/domain';
 import { InviteMembers, RemoveMember } from '@/components/ensemble-access';
 export const metadata = { robots: { index: false, follow: false } };
 export default async function EnsemblePage({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<{ view?: string }>;
   params: Promise<{ locale: string; id: string }>;
 }) {
   const { locale, id } = await params;
   if (!isLocale(locale)) notFound();
+  const { view } = await searchParams;
+  const tab = view === 'substitutes' || view === 'members' || view === 'settings' ? view : 'calls';
+  const base = `/${locale}/ensembles/${id}`;
   const user = await currentUser();
-  if (!user) redirect(`/${locale}/login?next=/${locale}/ensembles/${id}`);
+  if (!user)
+    redirect(
+      `/${locale}/login?next=${encodeURIComponent(tab === 'calls' ? base : base + '?view=' + tab)}`,
+    );
   const ensemble = await getEnsemble(id);
   if (!ensemble) notFound();
   const t = dictionary(locale);
   const owner = ensemble.owner_id === user.id;
-  const [calls, members] = await Promise.all([ensembleCalls(id), getRoster(id)]);
-  const substitutes = await getSubstitutes(id);
+
+  const calls = tab === 'calls' ? await ensembleCalls(id) : [];
+  const members = tab === 'members' ? await getRoster(id) : [];
+  const substitutes = tab === 'substitutes' ? await getSubstitutes(id) : [];
   const responses = await getResponses(calls.map((c) => c.id));
+  const { upcoming, past, now } = splitCalls(calls);
+  const chairs = readSeating(ensemble.seating);
+  const links = {
+    calls: t.callsTab,
+    substitutes: t.substitutes,
+    members: t.members,
+    settings: t.settingsTab,
+  };
+  const renderCall = (call: (typeof calls)[number]) => {
+    const rows = responses.filter((r) => r.call_id === call.id);
+    return (
+      <article className="dashboard-row" key={call.id}>
+        <div>
+          <h3>{call.position || instrumentName(call.instrument, locale)}</h3>
+          <p>
+            {dateLabel(call.call_at, locale)} · {timeRange(call, locale)}
+          </p>
+          {!!rows.length && (
+            <p>
+              {rows.filter((r) => r.availability === 'available').length}{' '}
+              {t.availableLabel.toLowerCase()} ·{' '}
+              {rows.filter((r) => r.availability === 'maybe').length} {t.maybeLabel.toLowerCase()}
+            </p>
+          )}
+        </div>
+        <div className="dashboard-actions">
+          <span className={`badge ${callStatus(call, now)}`}>{t[callStatus(call, now)]}</span>
+          <Link className="button secondary small" href={`/${locale}/dashboard/${call.id}`}>
+            {t.viewResponses}
+            <ArrowUpRight />
+          </Link>
+        </div>
+      </article>
+    );
+  };
   return (
-    <div className="page">
+    <div className="page ensemble-home">
       <Link className="back" href={`/${locale}/ensembles`}>
         <ArrowLeft />
         {t.returnEnsembles}
@@ -38,56 +84,74 @@ export default async function EnsemblePage({
             {t.privateEnsemble}
           </p>
           <h1>{ensemble.name}</h1>
-          <p>{t.privatePageNote}</p>
+
+          <p>
+            {ensemble.venue}
+            {ensemble.rehearsal_start && ensemble.rehearsal_end && (
+              <>
+                {' '}
+                ·{' '}
+                <span>
+                  {ensemble.rehearsal_start.slice(0, 5)}–{ensemble.rehearsal_end.slice(0, 5)}
+                </span>
+              </>
+            )}
+          </p>
         </div>
         <Link className="button" href={`/${locale}/calls/new?ensemble=${id}`}>
           <Plus />
           {t.findSub}
         </Link>
       </div>
-      <div className="ensemble-layout">
-        <div>
-          <h2 style={{ fontSize: 30 }}>{t.ensembleCalls}</h2>
-          {calls.length ? (
-            calls.map((call) => {
-              const rows = responses.filter((r) => r.call_id === call.id);
-              return (
-                <article className="dashboard-row" key={call.id}>
-                  <div>
-                    <h3>{call.position || instrumentName(call.instrument, locale)}</h3>
-                    <p>
-                      {dateLabel(call.event_at, locale)} · {timeLabel(call.event_at, locale)}
-                    </p>
-                    <p>
-                      {rows.filter((r) => r.availability === 'available').length}{' '}
-                      {t.availableLabel.toLowerCase()} ·{' '}
-                      {rows.filter((r) => r.availability === 'maybe').length}{' '}
-                      {t.maybeLabel.toLowerCase()}
-                    </p>
-                  </div>
-                  <div className="dashboard-actions">
-                    <span className={`badge ${callStatus(call)}`}>{t[callStatus(call)]}</span>
-                    <Link
-                      className="button secondary small"
-                      href={`/${locale}/dashboard/${call.id}`}
-                    >
-                      {t.viewResponses}
-                      <ArrowUpRight />
-                    </Link>
-                  </div>
-                </article>
-              );
-            })
+      <nav className="ensemble-nav" aria-label={ensemble.name}>
+        {Object.entries(links).map(([key, title]) => (
+          <Link
+            key={key}
+            href={key === 'calls' ? base : base + '?view=' + key}
+            aria-current={tab === key ? 'page' : undefined}
+          >
+            {title}
+          </Link>
+        ))}
+      </nav>
+      {tab === 'calls' && (
+        <>
+          {upcoming.length ? (
+            upcoming.map(renderCall)
           ) : (
-            <div className="empty">
-              <h3>{t.noEnsembleCalls}</h3>
-              <p>{t.noEnsembleCallsText}</p>
-            </div>
+            <section className="ensemble-empty">
+              <div>
+                <h2>{past.length ? t.caughtUp : t.noEnsembleCalls}</h2>
+                <p>{t.noEnsembleCallsText}</p>
+              </div>
+              <Image src="/art/trio.png" width={210} height={210} alt="" />
+            </section>
           )}
-          <div id="substitutes">
-            <SubstituteDirectory locale={locale} ensembleId={id} substitutes={substitutes} />
-          </div>
-          <section className="form-panel" style={{ marginTop: 28 }}>
+          {!!past.length && (
+            <details className="history">
+              <summary>
+                {t.pastCalls} ({past.length})
+              </summary>
+              {past.map(renderCall)}
+            </details>
+          )}
+        </>
+      )}
+      {tab === 'substitutes' && (
+        <div id="substitutes">
+          <SubstituteDirectory locale={locale} ensembleId={id} substitutes={substitutes} />
+        </div>
+      )}
+      {tab === 'members' && (
+        <>
+          {owner && (
+            <InviteMembers
+              key={members.map((member) => member.user_id).join(':')}
+              locale={locale}
+              ensembleId={id}
+            />
+          )}
+          <section className="form-panel">
             <h2>
               {t.members} ({members.length})
             </h2>
@@ -110,30 +174,20 @@ export default async function EnsemblePage({
               </div>
             ))}
           </section>
-        </div>
-        <aside>
-          <section className="form-panel">
-            <h2>{t.seating}</h2>
-            <p>{ensembleTypes[ensemble.ensemble_type as EnsembleType][locale === 'da' ? 1 : 0]}</p>
-            {readSeating(ensemble.seating).length ? (
-              <details>
-                <summary>
-                  {t.seating} ({readSeating(ensemble.seating).length})
-                </summary>
-                <ul>
-                  {readSeating(ensemble.seating).map((chair, index) => (
-                    <li key={index}>{chairLabel(chair, locale)}</li>
-                  ))}
-                </ul>
-              </details>
-            ) : (
-              <p className="hint">{t.noSeating}</p>
-            )}
-          </section>
+        </>
+      )}
+      {tab === 'settings' && (
+        <>
           <section className="form-panel">
             <h2>{t.sharedDefaults}</h2>
             <div className="saved-defaults">
               <strong>{ensemble.venue}</strong>
+              {ensemble.rehearsal_start && (
+                <span>
+                  {t.rehearsal} · {ensemble.rehearsal_start.slice(0, 5)}–
+                  {ensemble.rehearsal_end?.slice(0, 5)}
+                </span>
+              )}
               {ensemble.address && <span>{ensemble.address}</span>}
             </div>
             {owner ? (
@@ -148,15 +202,24 @@ export default async function EnsemblePage({
               <p className="hint">{t.memberDefaults}</p>
             )}
           </section>
-          {owner && (
-            <InviteMembers
-              key={members.map((member) => member.user_id).join(':')}
-              locale={locale}
-              ensembleId={id}
-            />
-          )}
-        </aside>
-      </div>
+
+          <details className="form-panel history">
+            <summary>
+              {t.seating} ({chairs.length})
+            </summary>
+            <p>{ensembleTypes[ensemble.ensemble_type as EnsembleType][locale === 'da' ? 1 : 0]}</p>
+            {chairs.length ? (
+              <ul>
+                {chairs.map((chair, index) => (
+                  <li key={index}>{chairLabel(chair, locale)}</li>
+                ))}
+              </ul>
+            ) : (
+              <p>{t.noSeating}</p>
+            )}
+          </details>
+        </>
+      )}
     </div>
   );
 }

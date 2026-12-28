@@ -155,6 +155,7 @@ export type Database = {
           id: string
           instrument: string
           organizer_id: string
+          end_at: string | null
           performance_at: string | null
           position: string | null
           published_at: string
@@ -177,6 +178,7 @@ export type Database = {
           id?: string
           instrument: string
           organizer_id: string
+          end_at?: string | null
           performance_at?: string | null
           position?: string | null
           published_at?: string
@@ -199,6 +201,7 @@ export type Database = {
           id?: string
           instrument?: string
           organizer_id?: string
+          end_at?: string | null
           performance_at?: string | null
           position?: string | null
           published_at?: string
@@ -319,6 +322,8 @@ export type Database = {
           id: string
           name: string
           owner_id: string
+          rehearsal_start: string | null
+          rehearsal_end: string | null
           seating: Json
           venue: string
         }
@@ -333,6 +338,8 @@ export type Database = {
           id?: string
           name: string
           owner_id: string
+          rehearsal_start?: string | null
+          rehearsal_end?: string | null
           seating?: Json
           venue: string
         }
@@ -347,6 +354,8 @@ export type Database = {
           id?: string
           name?: string
           owner_id?: string
+          rehearsal_start?: string | null
+          rehearsal_end?: string | null
           seating?: Json
           venue?: string
         }

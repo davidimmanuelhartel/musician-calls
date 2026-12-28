@@ -26,6 +26,8 @@ export function EnsembleForm({
   const [error, setError] = useState('');
   const [id, setId] = useState(ensemble?.id || '');
   const [values, setValues] = useState<Record<string, string>>({
+    rehearsal_start: ensemble?.rehearsal_start?.slice(0, 5) || '',
+    rehearsal_end: ensemble?.rehearsal_end?.slice(0, 5) || '',
     name: ensemble?.name || '',
     venue: ensemble?.venue || '',
     address: ensemble?.address || '',
@@ -64,8 +66,13 @@ export function EnsembleForm({
         const identifier = id || crypto.randomUUID();
         setId(identifier);
         const input = { ...values, id: identifier, ensemble_type: ensembleType, seating: chairs };
-        if (!ensembleSchema.safeParse(input).success) {
-          setError('required');
+        const parsed = ensembleSchema.safeParse(input);
+        if (!parsed.success) {
+          setError(
+            parsed.error.issues.some((i) => i.path[0] === 'rehearsal_end')
+              ? 'invalidRange'
+              : 'required',
+          );
           setBusy(false);
           return;
         }
@@ -90,6 +97,16 @@ export function EnsembleForm({
             address={values.address}
             onChange={(venue, address) => setValues((v) => ({ ...v, venue, address }))}
           />
+        </section>
+        <section className="form-panel">
+          <h2>{t.rehearsal}</h2>
+          <div className="time-pair">
+            {field('rehearsal_start', t.startTime, false, 5, 'time')}
+            {field('rehearsal_end', t.endTime, false, 5, 'time')}
+          </div>
+          <p className="hint">
+            {t.regularHint} {t.timezone}
+          </p>
         </section>
         <SeatingEditor
           locale={locale}

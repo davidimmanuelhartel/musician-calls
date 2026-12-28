@@ -62,6 +62,7 @@ export default async function Manage({
                 position: call.position,
                 instrument: call.instrument,
                 call_at: call.call_at,
+                end_at: call.end_at,
               }}
               substitutes={substitutes}
             />

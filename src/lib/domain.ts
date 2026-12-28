@@ -12,6 +12,7 @@ export const callSchema = z
     position: optionalText(100),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     call_time: z.string().regex(/^\d{2}:\d{2}$/),
+    end_time: optionalText(5),
     performance_time: optionalText(5),
     venue: z.string().trim().min(1).max(200),
     address: optionalText(300),
@@ -51,6 +52,7 @@ export type Call = {
   instrument: string;
   position: string | null;
   call_at: string;
+  end_at?: string | null;
   performance_at: string | null;
   event_at: string;
   timezone: string;
@@ -93,7 +95,7 @@ export function callStatus(call: Pick<Call, 'status' | 'event_at'>, now = Date.n
       : 'open';
 }
 export function eventTimes(
-  input: Pick<CallInput, 'date' | 'call_time' | 'performance_time'>,
+  input: Pick<CallInput, 'date' | 'call_time' | 'performance_time'> & { end_time?: string },
   now = Date.now(),
 ) {
   const parse = (time: string) =>
@@ -101,13 +103,21 @@ export function eventTimes(
       disambiguation: 'reject',
     }).toInstant();
   const call = parse(input.call_time);
+  const end = input.end_time ? parse(input.end_time) : null;
   const performance = input.performance_time ? parse(input.performance_time) : null;
   if (
+    (end &&
+      (Temporal.Instant.compare(end, call) <= 0 ||
+        (performance && Temporal.Instant.compare(performance, end) > 0))) ||
     (performance ?? call).epochMilliseconds <= now ||
     (performance && Temporal.Instant.compare(performance, call) < 0)
   )
     throw new Error('pastError');
-  return { call_at: call.toString(), performance_at: performance?.toString() ?? null };
+  return {
+    call_at: call.toString(),
+    end_at: end?.toString() ?? null,
+    performance_at: performance?.toString() ?? null,
+  };
 }
 export function dateLabel(value: string, locale: Locale) {
   return new Intl.DateTimeFormat(locale === 'da' ? 'da-DK' : 'en-GB', {
@@ -125,6 +135,11 @@ export function timeLabel(value: string, locale: Locale) {
     hourCycle: 'h23',
     timeZone: TIMEZONE,
   }).format(new Date(value));
+}
+export function timeRange(call: Pick<Call, 'call_at' | 'end_at'>, locale: Locale) {
+  return (
+    timeLabel(call.call_at, locale) + (call.end_at ? '–' + timeLabel(call.end_at, locale) : '')
+  );
 }
 export function feeLabel(
   call: Pick<Call, 'compensation_type' | 'compensation_amount' | 'currency'>,
@@ -144,6 +159,11 @@ export function safeNext(next: string | null, locale: Locale) {
   const route = new RegExp(
     `^/${locale}/(?:ensembles(?:/new|/${id}(?:/edit)?)?|join/[a-f0-9]{64}|dashboard(?:/${id})?)$`,
   );
+  if (
+    new RegExp(`^/${locale}/ensembles/${id}$`).test(url.pathname) &&
+    /^\?view=(members|settings|substitutes)$/.test(url.search)
+  )
+    return next;
   if (route.test(url.pathname) && !url.search) return next;
   if (
     url.pathname === `/${locale}/calls/new` &&
@@ -152,4 +172,14 @@ export function safeNext(next: string | null, locale: Locale) {
   )
     return next;
   return fallback;
+}
+
+export function splitCalls(calls: Call[], now = Date.now()) {
+  const upcoming = calls
+    .filter((c) => Date.parse(c.event_at) > now)
+    .sort((a, b) => Date.parse(a.event_at) - Date.parse(b.event_at));
+  const past = calls
+    .filter((c) => Date.parse(c.event_at) <= now)
+    .sort((a, b) => Date.parse(b.event_at) - Date.parse(a.event_at));
+  return { upcoming, past, now };
 }

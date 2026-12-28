@@ -169,7 +169,7 @@ export function InviteSubstitutes({
       <p className="hint">{t.privateInviteHint}</p>
       <Link
         className="text-link manage-players"
-        href={`/${locale}/ensembles/${call.ensemble_id}#substitutes`}
+        href={`/${locale}/ensembles/${call.ensemble_id}?view=substitutes`}
       >
         {t.manageSubstitutes}
       </Link>

@@ -5,6 +5,18 @@ export function isLocale(value: string): value is Locale {
 }
 export const en = {
   substitutes: 'Substitutes',
+  pastCalls: 'Past calls',
+  caughtUp: 'All caught up.',
+  invalidEnd: 'End must be after start and cannot be before the performance.',
+  regularHint: 'New calls use these times. You can change them for any date.',
+  invalidRange: 'Set both times. End must be after start on the same day.',
+  changeTime: 'Change time',
+  useRegular: 'Use regular time',
+  endTime: 'End',
+  startTime: 'Start',
+  rehearsal: 'Regular rehearsal',
+  settingsTab: 'Settings',
+  callsTab: 'Calls',
   addSubstitute: 'Add substitute',
   substituteName: 'Name',
   allInstruments: 'All instruments',
@@ -64,7 +76,7 @@ export const en = {
   editEnsemble: 'Edit ensemble',
   saveEnsemble: 'Save ensemble',
   profileIntro:
-    'Add your ensemble name, usual venue and instruments. Members can reuse them when creating a call.',
+    'Add your ensemble name, rehearsal times, venue and instruments. Members can reuse them when creating a call.',
   noEnsembles: 'Your ensemble starts here.',
   noEnsemblesText:
     'Create your ensemble once, or ask a member for an invite link to an existing ensemble.',
@@ -99,7 +111,7 @@ export const en = {
   teamContact: 'Your contact details are saved. Other ensemble members can help manage this call.',
   ensembleCalls: 'Ensemble calls',
   noEnsembleCalls: 'No calls yet.',
-  noEnsembleCallsText: 'Any member can create the first call from this page.',
+  noEnsembleCallsText: 'Need someone for a rehearsal? Choose a chair and a date.',
   memberDefaults:
     'The owner manages these shared details. You can adjust them when creating a call.',
   removeMember: 'Remove member',
@@ -253,6 +265,18 @@ export const en = {
 export type Dictionary = { [K in keyof typeof en]: string };
 export const da: Dictionary = {
   substitutes: 'Vikarer',
+  pastCalls: 'Tidligere opslag',
+  caughtUp: 'Alt er på plads.',
+  invalidEnd: 'Sluttid skal være efter start og må ikke ligge før koncerten.',
+  regularHint: 'Nye opslag bruger disse tider. Du kan ændre dem for den enkelte dato.',
+  invalidRange: 'Angiv begge tider. Slut skal være efter start samme dag.',
+  changeTime: 'Skift tid',
+  useRegular: 'Brug fast prøvetid',
+  endTime: 'Slut',
+  startTime: 'Start',
+  rehearsal: 'Fast prøvetid',
+  settingsTab: 'Indstillinger',
+  callsTab: 'Opslag',
   addSubstitute: 'Tilføj vikar',
   substituteName: 'Navn',
   allInstruments: 'Alle instrumenter',
@@ -312,7 +336,7 @@ export const da: Dictionary = {
   editEnsemble: 'Rediger ensemble',
   saveEnsemble: 'Gem ensemble',
   profileIntro:
-    'Tilføj ensemblets navn, sædvanlige spillested og instrumenter. Medlemmer kan genbruge dem i nye opslag.',
+    'Tilføj ensemblets navn, prøvetid, spillested og instrumenter. Medlemmer kan genbruge dem i nye opslag.',
   noEnsembles: 'Dit ensemble starter her.',
   noEnsemblesText:
     'Opret dit ensemble én gang, eller bed et medlem om et invitationslink til et eksisterende ensemble.',
@@ -349,7 +373,7 @@ export const da: Dictionary = {
     'Dine kontaktoplysninger er gemt. Andre medlemmer kan hjælpe med at håndtere dette opslag.',
   ensembleCalls: 'Ensemblets opslag',
   noEnsembleCalls: 'Ingen opslag endnu.',
-  noEnsembleCallsText: 'Alle medlemmer kan oprette det første opslag fra denne side.',
+  noEnsembleCallsText: 'Mangler I en vikar til prøven? Vælg en stemme og en dato.',
   memberDefaults:
     'Ejeren administrerer disse fælles oplysninger. Du kan tilpasse dem, når du opretter et opslag.',
   removeMember: 'Fjern medlem',

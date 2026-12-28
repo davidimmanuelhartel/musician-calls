@@ -227,6 +227,7 @@ test('members join the existing private page and create simpler calls; drafts st
     venue: 'Second venue',
   });
   await signIn(page, owner.email, `/en/ensembles/${id}`);
+  await page.getByRole('link', { name: 'Members', exact: true }).click();
   await page.getByRole('button', { name: 'Create invite link', exact: true }).click();
   const invite = page.getByRole('textbox', { name: 'Create invite link', exact: true });
   await expect(invite).toHaveValue(/\/en\/join\//);
@@ -244,7 +245,9 @@ test('members join the existing private page and create simpler calls; drafts st
   await mp.getByLabel('Your name').fill('Orchestra Member');
   await mp.getByRole('button', { name: 'Join ensemble', exact: true }).click();
   await expect(mp.getByRole('heading', { name: payload.name, exact: true })).toBeVisible();
+  await mp.getByRole('link', { name: 'Settings', exact: true }).click();
   await expect(mp.getByRole('link', { name: 'Edit ensemble', exact: true })).toHaveCount(0);
+  await mp.getByRole('link', { name: 'Members', exact: true }).click();
   await expect(mp.getByRole('button', { name: 'Create invite link', exact: true })).toHaveCount(0);
   await mp.getByRole('link', { name: 'Find a substitute', exact: true }).last().click();
   await expect(mp).toHaveURL(new RegExp(`ensemble=${id}`));
@@ -278,7 +281,7 @@ test('members join the existing private page and create simpler calls; drafts st
   await expect(panel.getByRole('button', { name: 'Invite', exact: true })).toBeEnabled();
   expect(await confirmation).toContain('previous link');
   expect((await request.get(draft.trim().split('\n').at(-1)!)).status()).toBe(200);
-  await page.reload();
+  await page.goto(`/en/ensembles/${id}`);
   await expect(page.getByRole('heading', { name: 'Violin', exact: true })).toBeVisible();
   await page.goto(`/en/dashboard/${callId}`);
   await expect(page.getByRole('heading', { name: 'Responses (0)', exact: true })).toBeVisible();

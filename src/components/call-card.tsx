@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, CalendarDays, MapPin, Music2 } from 'lucide-react';
 import { dictionary, instrumentName, type Locale } from '@/lib/i18n';
-import { type Call, dateLabel, timeLabel, feeLabel, callStatus } from '@/lib/domain';
+import { type Call, dateLabel, timeRange, feeLabel, callStatus } from '@/lib/domain';
 export function CallCard({ call, locale }: { call: Call; locale: Locale }) {
   const t = dictionary(locale);
   return (
@@ -17,7 +17,7 @@ export function CallCard({ call, locale }: { call: Call; locale: Locale }) {
       <div className="meta">
         <CalendarDays aria-hidden="true" />
         <span>
-          {dateLabel(call.event_at, locale)} · {timeLabel(call.event_at, locale)}
+          {dateLabel(call.call_at, locale)} · {timeRange(call, locale)}
         </span>
       </div>
       <div className="meta">
