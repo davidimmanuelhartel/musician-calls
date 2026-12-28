@@ -47,3 +47,8 @@ The ensemble opens on its private directory. Musicians can save their preferred 
 ## Rehearsal dates
 
 Owners can set regular weekdays and a shared local time range when creating the ensemble or from its header. The next three valid starts are calculated in Europe/Copenhagen. A date suggestion does not create an invitation. Choosing a sharing channel creates the private request. Email and SMS open drafts for the musician to send. If the device blocks the handoff, the same links remain available in the dialog.
+
+## Reply notifications
+Set server-only `RESEND_API_KEY` (sending permission) and `TUTTI_EMAIL_FROM` (e.g. `Tutti <replies@your-verified-domain.example>`) in Vercel Production and redeploy. Verify the sender domain in Resend first. The Resend test sender only delivers to the account owner. Set `APP_URL` to the canonical app origin. This is separate from Supabase sign-in email.
+
+A saved reply or correction schedules an email in the language of the reply page to the original requester's current confirmed account email, provided they are still a member. The link opens the authenticated request. No guest token is included. Missing configuration disables delivery. Check Vercel logs for reply notification errors and Resend for delivery status. Transient errors are retried twice with one idempotency key. There is no persistent queue or backfill.

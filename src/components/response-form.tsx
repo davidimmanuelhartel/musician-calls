@@ -40,6 +40,7 @@ export function ResponseForm({
       const result = await submitResponse(
         { call_id: callId, availability: choice, ...(answer ? { previous: answer } : {}) },
         inviteToken,
+        locale,
       );
       if (result.success) {
         setAnswer(choice);

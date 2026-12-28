@@ -1,5 +1,7 @@
 'use server';
 import { createHmac } from 'node:crypto';
+import { after } from 'next/server';
+import { notifyReply } from '@/lib/notify-reply';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
@@ -74,7 +76,11 @@ export async function publishCall(input: unknown, files: unknown): Promise<Actio
   revalidatePath('/', 'layout');
   return { success: true, id: data };
 }
-export async function submitResponse(input: unknown, inviteToken?: string): Promise<ActionResult> {
+export async function submitResponse(
+  input: unknown,
+  inviteToken: string,
+  locale: Locale,
+): Promise<ActionResult> {
   if (!inviteToken || !/^[a-f0-9]{64}$/.test(inviteToken)) return { error: 'invalidInvitation' };
   const parsed = responseSchema.safeParse(input);
   if (!parsed.success) return { error: 'required' };
@@ -105,6 +111,9 @@ export async function submitResponse(input: unknown, inviteToken?: string): Prom
               ? 'closedText'
               : 'genericError',
     };
+  if (parsed.data.previous !== parsed.data.availability) {
+    after(() => notifyReply(parsed.data, inviteToken, isLocale(locale) ? locale : 'en'));
+  }
   revalidatePath('/', 'layout');
   return { success: true };
 }
