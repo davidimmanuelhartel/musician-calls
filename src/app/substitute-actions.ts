@@ -59,6 +59,7 @@ export async function requestSubstitute(input: unknown) {
       ensemble: z.uuid(),
       contact: substituteSchema,
       locale: z.enum(['en', 'da']),
+      requested_instrument: substituteSchema.shape.instrument.optional(),
       part_number: partNumberSchema,
       message: z.string().max(invitationMessageLimit).trim().optional(),
       via: z.enum(['email', 'sms', 'copy']),
@@ -68,7 +69,16 @@ export async function requestSubstitute(input: unknown) {
     })
     .safeParse(input);
   if (!parsed.success) return { error: 'required' } as const;
-  const { ensemble, contact, locale, via, message, part_number, ...schedule } = parsed.data;
+  const {
+    ensemble,
+    contact,
+    locale,
+    via,
+    message,
+    requested_instrument,
+    part_number,
+    ...schedule
+  } = parsed.data;
   if (via === 'email' && !contact.email) return { error: 'required' } as const;
   let times;
   try {
@@ -84,7 +94,7 @@ export async function requestSubstitute(input: unknown) {
       recipient: contact.id,
       starts: times.call_at,
       ends: times.end_at,
-      expected: { ...contact, part_number },
+      expected: { ...contact, requested_instrument, part_number },
     },
   );
   const result = z
@@ -94,6 +104,7 @@ export async function requestSubstitute(input: unknown) {
       ensemble_name: z.string(),
       venue: z.string(),
       sender: z.string(),
+      instrument: substituteSchema.shape.instrument,
       position: z.string().nullable(),
       address: z.string().nullable().optional(),
       email: z.email().optional(),
@@ -107,7 +118,6 @@ export async function requestSubstitute(input: unknown) {
     message,
     ...times,
     ensemble_id: ensemble,
-    instrument: contact.instrument,
     address: result.data.address ?? null,
   };
   const sent =

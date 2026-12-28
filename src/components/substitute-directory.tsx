@@ -71,7 +71,8 @@ export function SubstituteDirectory({
       {player && (
         <QuickRequest
           player={player}
-          initialPart={myInstrument === player.instrument ? myPart : null}
+          initialInstrument={myInstrument || player.instrument}
+          initialPart={myPart}
           ensemble={ensemble}
           locale={locale}
           onSent={(date) => {

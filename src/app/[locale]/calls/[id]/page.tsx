@@ -33,7 +33,9 @@ export default async function Detail({
   if (!access) notFound();
   const { call, member: own, answer } = access;
   const attachments = await privateAttachments(id, locale, own ? undefined : query.invite);
-  const substitutes = own ? await getSubstitutes(call.ensemble_id, call.instrument) : [];
+  const substitutes = own
+    ? await getSubstitutes(call.ensemble_id, call.instrument, call.direct_recipient)
+    : [];
   const t = dictionary(locale);
   const status = callStatus(call);
   const sender = call.direct_recipient ? await requestSender(id) : undefined;

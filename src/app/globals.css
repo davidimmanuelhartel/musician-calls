@@ -1778,28 +1778,21 @@ body:has(.request-sheet[open]) {
 .profile-ensembles .text-link {
   text-align: right;
 }
-.request-part,
-.request-part label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
 .request-part p {
+  margin: 0 0 12px;
   font-size: 14px;
 }
-.request-part label {
-  flex: none;
-  font-size: 14px;
-  font-weight: 600;
+.request-part select {
+  font-size: 17px;
+  font-weight: 700;
+  padding: 9px 12px;
+  min-height: 44px;
 }
-.request-part input {
-  width: 4.3rem;
-  padding: 8px;
-}
-@media (max-width: 360px) {
-  .request-part label {
-    flex-direction: column;
-    gap: 4px;
+@media (max-height: 880px) {
+  .request-sheet {
+    max-height: calc(100dvh - 28px);
+  }
+  .request-sheet .request-body {
+    gap: 12px;
   }
 }

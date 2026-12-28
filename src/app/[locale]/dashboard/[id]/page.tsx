@@ -27,7 +27,7 @@ export default async function Manage({
   const t = dictionary(locale);
   const [responses, substitutes, sender] = await Promise.all([
     getResponses([id]),
-    getSubstitutes(call.ensemble_id, call.instrument),
+    getSubstitutes(call.ensemble_id, call.instrument, call.direct_recipient),
     call.direct_recipient ? requestSender(id) : undefined,
   ]);
   const status = callStatus(call);

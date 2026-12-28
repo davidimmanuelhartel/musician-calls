@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Link2, Mail, MessageCircle, X } from 'lucide-react';
-import { callPart, dictionary, instrumentName, type Locale } from '@/lib/i18n';
+import { callPart, dictionary, instruments, instrumentName, type Locale } from '@/lib/i18n';
 import { upcomingRehearsals } from '@/lib/rehearsals';
 import { dateLabel, timeRange, TIMEZONE } from '@/lib/domain';
 import {
@@ -22,6 +22,7 @@ export function QuickRequest({
   locale,
   ensemble,
   player,
+  initialInstrument,
   initialPart,
   close,
   onSent,
@@ -29,11 +30,31 @@ export function QuickRequest({
   locale: Locale;
   ensemble: RequestVenue;
   player: Substitute;
+  initialInstrument: string;
   initialPart?: number | null;
   close: () => void;
   onSent: (date: string) => void;
 }) {
   const t = dictionary(locale);
+  const [instrument, setInstrument] = useState(initialInstrument);
+  const [part, setPart] = useState(initialPart?.toString() || '');
+  const otherInstruments = Object.keys(instruments)
+    .filter((key) => key !== instrument)
+    .sort(
+      (a, b) =>
+        Number(b === player.instrument) - Number(a === player.instrument) ||
+        instrumentName(a, locale).localeCompare(instrumentName(b, locale), locale),
+    );
+  function numberedParts(first: number, last: number) {
+    return Array.from({ length: last - first + 1 }, (_, index) => {
+      const number = String(first + index);
+      return (
+        <option key={number} value={number}>
+          {callPart({ instrument, position: number }, locale)}
+        </option>
+      );
+    });
+  }
   const dialog = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -124,25 +145,30 @@ export function QuickRequest({
           </p>
         ) : (
           <div className="request-part">
-            <div>
-              <strong>{instrumentName(player.instrument, locale)}</strong>
-              <p>{ensemble.name}</p>
-            </div>
-            <label>
-              {t.partNumber}
-              <input
-                type="number"
-                inputMode="numeric"
-                name="part_number"
-                form="quick-request"
-                min={1}
-                max={99}
-                step={1}
-                defaultValue={initialPart ?? ''}
-                placeholder="–"
-                disabled={busy}
-              />
-            </label>
+            <p>{ensemble.name}</p>
+            <select
+              aria-label={t.requestPart}
+              value={part}
+              disabled={busy}
+              onChange={(event) => {
+                const value = event.target.value;
+                if (Object.hasOwn(instruments, value)) {
+                  setInstrument(value);
+                  setPart(value === initialInstrument ? initialPart?.toString() || '' : '');
+                } else setPart(value);
+              }}
+            >
+              <option value="">{instrumentName(instrument, locale)}</option>
+              {numberedParts(1, 4)}
+              <optgroup label={t.changeInstrument}>
+                {otherInstruments.map((key) => (
+                  <option key={key} value={key}>
+                    {instrumentName(key, locale)}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label={t.moreParts}>{numberedParts(5, 99)}</optgroup>
+            </select>
           </div>
         )}
       </div>
@@ -186,7 +212,6 @@ export function QuickRequest({
         </div>
       ) : (
         <form
-          id="quick-request"
           className="request-body"
           onChange={() => setError('')}
           onSubmit={async (e) => {
@@ -204,7 +229,8 @@ export function QuickRequest({
                 via,
                 message: fields.get('message') ?? undefined,
                 contact: player,
-                part_number: fields.get('part_number') ?? '',
+                requested_instrument: instrument,
+                part_number: part,
                 date: manual ? other : selected,
                 call_time: custom ? fields.get('call_time') : start,
                 end_time: custom ? fields.get('end_time') : end,

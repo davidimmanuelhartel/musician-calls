@@ -71,14 +71,19 @@ export async function getRoster(id: string) {
   return data;
 }
 
-export async function getSubstitutes(ensembleId: string, instrument?: string) {
+export async function getSubstitutes(
+  ensembleId: string,
+  instrument?: string,
+  recipient?: string | null,
+) {
   const db = await supabaseServer();
   let query = db
     .from('ensemble_substitutes')
     .select('*')
     .eq('ensemble_id', ensembleId)
     .order('name');
-  if (instrument) query = query.eq('instrument', instrument);
+  if (recipient) query = query.eq('id', recipient);
+  else if (instrument) query = query.eq('instrument', instrument);
   const { data, error } = await query;
   if (error) throw error;
   return data || [];

@@ -41,7 +41,7 @@ export async function callAccess(id: string, token?: string) {
     !substitute ||
     (call.direct_recipient && call.direct_recipient !== substitute.id) ||
     substitute.ensemble_id !== call.ensemble_id ||
-    substitute.instrument !== call.instrument
+    (!call.direct_recipient && substitute.instrument !== call.instrument)
   )
     return null;
   return {
