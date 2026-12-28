@@ -17,6 +17,7 @@ export function SubstituteDirectory({
   substitutes: Substitute[];
 }) {
   const ensembleId = ensemble.id;
+  const [sent, setSent] = useState('');
   const [player, setPlayer] = useState<Substitute | null>(null);
   const t = dictionary(locale),
     router = useRouter();
@@ -53,6 +54,10 @@ export function SubstituteDirectory({
           player={player}
           ensemble={ensemble}
           locale={locale}
+          onSent={(date) => {
+            setSent(player.name + ' · ' + date);
+            setPlayer(null);
+          }}
           close={() => setPlayer(null)}
         />
       )}
@@ -70,6 +75,13 @@ export function SubstituteDirectory({
           </button>
         )}
       </div>
+      {sent && (
+        <div role="status" className="alert success">
+          <strong>✓ {t.requestSent}</strong>
+          <br />
+          {sent}
+        </div>
+      )}
       {editing && (
         <form
           className="substitute-form"
@@ -171,7 +183,14 @@ export function SubstituteDirectory({
             <h3 className="instrument-group">{label}</h3>
             {rows.map((s) => (
               <article className="substitute-row" key={s.id}>
-                <button className="ask-row" type="button" onClick={() => setPlayer(s)}>
+                <button
+                  className="ask-row"
+                  type="button"
+                  onClick={() => {
+                    setSent('');
+                    setPlayer(s);
+                  }}
+                >
                   <span className="player">
                     <span className="initials" aria-hidden="true">
                       {s.name

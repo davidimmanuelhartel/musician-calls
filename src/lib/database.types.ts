@@ -479,6 +479,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      request_by_email: {
+        Args: { ensemble: string; recipient: string; starts: string; ends: string | null; expected: Json }
+        Returns: Json
+      }
       request_substitute: {
         Args: { ensemble: string; recipient: string; starts: string; ends: string | null; expected: Json }
         Returns: Json

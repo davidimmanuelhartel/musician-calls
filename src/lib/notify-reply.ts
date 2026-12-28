@@ -1,7 +1,7 @@
 import 'server-only';
 import { createHash, randomUUID } from 'node:crypto';
 import { supabaseAdmin } from './supabase/server';
-import { confirmationEmail, replyEmail } from './reply-email';
+import { confirmationEmail, invitationEmail, replyEmail } from './reply-email';
 import type { Locale } from './i18n';
 import type { Answer } from './domain';
 
@@ -156,5 +156,25 @@ export async function notifySelection(callId: string, responseId: string, locale
     }
   } catch {
     console.error('Could not verify confirmation email');
+  }
+}
+
+export async function sendInvitation(
+  request: Parameters<typeof invitationEmail>[0],
+  email: string,
+  locale: Locale,
+  origin: string,
+) {
+  const { RESEND_API_KEY, TUTTI_EMAIL_FROM } = process.env;
+  if (!RESEND_API_KEY || !TUTTI_EMAIL_FROM || !canEmailPlayer(email)) return false;
+  try {
+    return await sendEmail(
+      RESEND_API_KEY,
+      { ...invitationEmail(request, locale, origin), from: TUTTI_EMAIL_FROM, to: [email] },
+      'invitation/' + request.id,
+    );
+  } catch {
+    console.error('Could not verify invitation delivery');
+    return false;
   }
 }

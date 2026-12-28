@@ -4,7 +4,11 @@ import { Link2, Mail, MessageCircle, X } from 'lucide-react';
 import { dictionary, instrumentName, type Locale } from '@/lib/i18n';
 import { upcomingRehearsals } from '@/lib/rehearsals';
 import { dateLabel, timeRange, TIMEZONE } from '@/lib/domain';
-import { invitationDrafts } from '@/lib/invitation';
+import {
+  invitationDrafts,
+  defaultInvitationMessage,
+  invitationMessageLimit,
+} from '@/lib/invitation';
 import type { Substitute } from '@/lib/substitutes';
 import type { Ensemble } from '@/lib/ensembles';
 import { requestSubstitute } from '@/app/substitute-actions';
@@ -19,11 +23,13 @@ export function QuickRequest({
   ensemble,
   player,
   close,
+  onSent,
 }: {
   locale: Locale;
   ensemble: RequestVenue;
   player: Substitute;
   close: () => void;
+  onSent: (date: string) => void;
 }) {
   const t = dictionary(locale);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -32,6 +38,7 @@ export function QuickRequest({
   type Request = NonNullable<Awaited<ReturnType<typeof requestSubstitute>>['request']>;
   const [result, setResult] = useState<{
     request: Request;
+    failed: boolean;
     url: string;
     drafts: ReturnType<typeof invitationDrafts>;
   }>();
@@ -72,7 +79,7 @@ export function QuickRequest({
       /iPhone|iPad|iPod/.test(navigator.userAgent),
       request,
     );
-    setResult({ request, url: link, drafts: channels });
+    setResult({ request, url: link, drafts: channels, failed: via === 'email' });
     if (via === 'copy') {
       try {
         await navigator.clipboard.writeText(link);
@@ -81,7 +88,7 @@ export function QuickRequest({
         setFallback(true);
       }
     } else {
-      const href = via === 'sms' ? channels.sms : channels.email;
+      const href = via === 'sms' && channels.sms;
       if (href) window.open(href, '_blank', 'noopener,noreferrer');
     }
   }
@@ -105,7 +112,9 @@ export function QuickRequest({
         <X />
       </button>
       <div className="request-title">
-        <p className="eyebrow">{result ? t.readyToShare : t.askPlayer}</p>
+        <p className="eyebrow">
+          {result?.failed ? t.sendUnconfirmed : result ? t.readyToShare : t.askPlayer}
+        </p>
         <h2 id="request-title">{player.name}</h2>
         <p>
           {instrumentName(player.instrument, locale)} · {ensemble.name}
@@ -118,7 +127,7 @@ export function QuickRequest({
           </strong>
           <p>{result.request.venue}</p>
           <p className="hint" role="status">
-            {copied ? t.copied : fallback ? t.copy : t.retryDraft}
+            {result.failed ? t.sendFallback : copied ? t.copied : fallback ? t.copy : t.retryDraft}
           </p>
           {fallback && (
             <input readOnly aria-label={t.copy} value={url} onFocus={(e) => e.target.select()} />
@@ -132,7 +141,7 @@ export function QuickRequest({
                 href={drafts.email}
               >
                 <Mail />
-                {t.email}
+                {t.openDraft}
               </a>
             )}
             {drafts.sms && (
@@ -164,12 +173,21 @@ export function QuickRequest({
             try {
               const response = await requestSubstitute({
                 ensemble: ensemble.id,
+                locale,
+                via,
+                message: fields.get('message') ?? undefined,
                 contact: player,
                 date: manual ? other : selected,
                 call_time: custom ? fields.get('call_time') : start,
                 end_time: custom ? fields.get('end_time') : end,
               });
-              if (response.request) await share(response.request, via);
+              if (response.sent && response.request)
+                onSent(
+                  dateLabel(response.request.call_at, locale) +
+                    ' · ' +
+                    timeRange(response.request, locale),
+                );
+              else if (response.request) await share(response.request, via);
               else setError(t[response.error]);
             } catch {
               setError(t.requestFailed);
@@ -268,31 +286,42 @@ export function QuickRequest({
               </div>
             )}
             <p>{ensemble.venue}</p>
-            <p className="hint">{t.sendVia}</p>
             {error && (
               <p role="alert" className="alert">
                 {error}
               </p>
             )}
+            {player.email && (
+              <>
+                <label>
+                  {t.message}
+                  <textarea
+                    name="message"
+                    rows={3}
+                    maxLength={invitationMessageLimit}
+                    defaultValue={defaultInvitationMessage(player.name, locale)}
+                  />
+                </label>
+                <p className="hint request-recipient">
+                  {t.email} · {player.email}
+                </p>
+                <button type="submit" className="button request-send" value="email">
+                  <Mail /> {busy ? t.sending : t.sendRequest}
+                </button>
+              </>
+            )}
             <div className="draft-actions quick-channels">
               {player.phone && (
-                <button className="button" value="sms">
-                  <MessageCircle />
-                  SMS
+                <button className={player.email ? 'button secondary small' : 'button'} value="sms">
+                  <MessageCircle /> SMS
                 </button>
               )}
-              {player.email && (
-                <button className="button" value="email">
-                  <Mail />
-                  {t.email}
-                </button>
-              )}
-              <button className="button secondary" value="copy">
+              <button className="button secondary small" value="copy">
                 <Link2 />
                 {t.copy}
               </button>
             </div>
-            {busy && <span role="status">{t.working}</span>}
+            {busy && !player.email && <span role="status">{t.working}</span>}
           </fieldset>
         </form>
       )}

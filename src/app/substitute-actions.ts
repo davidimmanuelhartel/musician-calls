@@ -1,5 +1,9 @@
 'use server';
+import { invitationMessageLimit } from '@/lib/invitation';
 import { eventTimes } from '@/lib/domain';
+import { headers } from 'next/headers';
+import { authOrigin } from '@/lib/auth-origin';
+import { sendInvitation } from '@/lib/notify-reply';
 import { instruments } from '@/lib/i18n';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
@@ -54,13 +58,17 @@ export async function requestSubstitute(input: unknown) {
     .object({
       ensemble: z.uuid(),
       contact: substituteSchema,
+      locale: z.enum(['en', 'da']),
+      message: z.string().max(invitationMessageLimit).trim().optional(),
+      via: z.enum(['email', 'sms', 'copy']),
       date: z.iso.date(),
       call_time: z.iso.time({ precision: -1 }),
       end_time: z.union([z.iso.time({ precision: -1 }), z.literal('')]),
     })
     .safeParse(input);
   if (!parsed.success) return { error: 'required' } as const;
-  const { ensemble, contact, ...schedule } = parsed.data;
+  const { ensemble, contact, locale, via, message, ...schedule } = parsed.data;
+  if (via === 'email' && !contact.email) return { error: 'required' } as const;
   let times;
   try {
     times = eventTimes({ ...schedule, performance_time: '' });
@@ -68,13 +76,16 @@ export async function requestSubstitute(input: unknown) {
     return { error: 'requestTimeError' } as const;
   }
   const db = await supabaseServer();
-  const { data, error } = await db.rpc('request_substitute', {
-    ensemble,
-    recipient: contact.id,
-    starts: times.call_at,
-    ends: times.end_at,
-    expected: contact,
-  });
+  const { data, error } = await db.rpc(
+    via === 'email' ? 'request_by_email' : 'request_substitute',
+    {
+      ensemble,
+      recipient: contact.id,
+      starts: times.call_at,
+      ends: times.end_at,
+      expected: contact,
+    },
+  );
   const result = z
     .object({
       id: z.uuid(),
@@ -82,19 +93,34 @@ export async function requestSubstitute(input: unknown) {
       ensemble_name: z.string(),
       venue: z.string(),
       sender: z.string(),
+      address: z.string().nullable().optional(),
+      email: z.email().optional(),
     })
     .safeParse(data);
+  if (error?.message === 'recent_request') return { error: 'recentRequest' } as const;
+  if (error?.message === 'rate_limited') return { error: 'rateLimited' } as const;
   if (error || !result.success) return { error: 'requestFailed' } as const;
-  revalidatePath('/', 'layout');
-  return {
-    request: {
-      ...result.data,
-      ...times,
-      ensemble_id: ensemble,
-      instrument: contact.instrument,
-      position: null,
-    },
+  const request = {
+    ...result.data,
+    message,
+    ...times,
+    ensemble_id: ensemble,
+    instrument: contact.instrument,
+    position: null,
+    address: result.data.address ?? null,
   };
+  const sent =
+    via === 'email' &&
+    !!request.email &&
+    !!process.env.APP_URL &&
+    (await sendInvitation(
+      request,
+      request.email,
+      locale,
+      authOrigin((await headers()).get('origin'), process.env.APP_URL),
+    ));
+  revalidatePath('/', 'layout');
+  return { request, sent };
 }
 
 export async function updateProfile(input: unknown) {

@@ -113,6 +113,63 @@ export function confirmationEmail(call: ConfirmationDetails, locale: Locale) {
   };
 }
 
+export function invitationEmail(
+  call: ConfirmationDetails & { sender: string; token: string; message?: string },
+  locale: Locale,
+  origin: string,
+) {
+  const da = locale === 'da';
+  const label = da ? 'Forespørgsel' : 'Invitation';
+  const headline = da ? 'Kan du spille?' : 'Can you play?';
+  const sender = clean(call.sender);
+  const message = call.message?.trim();
+  const change = message
+    ? (da ? 'Fra ' : 'From ') + sender
+    : da
+      ? `${sender} spørger, om du kan vikariere.`
+      : `${sender} is looking for a substitute.`;
+  const hint = da
+    ? 'Svar ja, nej eller måske uden at logge ind. Linket er personligt.'
+    : 'Reply yes, no or maybe without signing in. Keep this link private.';
+  const location = [clean(call.venue), clean(call.address || '')].filter(Boolean);
+  const action = da ? 'Svar i Tutti' : 'Reply in Tutti';
+  const part = clean(call.position || instrumentName(call.instrument, locale));
+  const ensemble = clean(call.ensemble_name);
+  const when = dateLabel(call.call_at, locale);
+  const link = new URL('/' + locale + '/calls/' + call.id + '?invite=' + call.token, origin).href;
+  const subject = [headline, ensemble, part, when].join(' · ');
+  const text = [
+    headline,
+    change,
+    ...(message ? ['', message] : []),
+    '',
+    part,
+    ensemble,
+    when,
+    timeRange(call, locale),
+    ...location,
+    '',
+    hint,
+    action,
+    link,
+  ].join('\n');
+  return {
+    subject,
+    text,
+    html: ticketHtml(call, locale, {
+      headline,
+      change,
+      message,
+      label,
+      answer: 'invitation',
+      hint,
+      location,
+      action,
+      link,
+    }),
+  };
+}
+
 function ticketHtml(
   call: RequestDetails,
   locale: Locale,
@@ -120,6 +177,7 @@ function ticketHtml(
     headline,
     label,
     change,
+    message,
     answer,
     hint,
     action,
@@ -129,7 +187,8 @@ function ticketHtml(
     headline: string;
     label: string;
     change?: string;
-    answer: Answer;
+    message?: string;
+    answer: Answer | 'invitation';
     hint: string;
     action?: string;
     link?: string;
@@ -150,6 +209,7 @@ function ticketHtml(
   const weekday = format({ weekday: 'short' }).replace('.', '').toUpperCase();
   const monthYear = format({ month: 'long', year: 'numeric' });
   const [icon, bg, ink] = {
+    invitation: ['♪', '#ffe2c7', '#863000'],
     available: ['✓', '#d8f4df', '#105637'],
     unavailable: ['×', '#ffe0d8', '#842712'],
     maybe: ['?', '#ffedb9', '#644400'],
@@ -167,7 +227,8 @@ function ticketHtml(
 <td align="right"><span style="display:inline-block;padding:7px 14px;border-radius:24px;background:${bg};color:${ink};font-size:16px;font-weight:bold">${icon}&nbsp; ${escapeHtml(label)}</span></td>
 </tr></table>
 <h1 style="margin:26px 0 0;font-size:30px;line-height:35px;letter-spacing:-1px">${escapeHtml(headline)}</h1>
-${change ? `<p style="margin:8px 0 0;font-size:16px;color:#565656">${change}</p>` : ''}
+${change ? `<p style="margin:8px 0 0;font-size:16px;color:#565656">${escapeHtml(change)}</p>` : ''}
+${message ? `<p style="margin:18px 0 0;font-size:17px;line-height:24px;overflow-wrap:anywhere;word-break:break-word">${escapeHtml(message).replace(/\r?\n/g, '<br>')}</p>` : ''}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#fff1df" style="margin-top:22px;border-radius:14px;table-layout:fixed;color:#141414">
 <tr><td style="padding:18px 18px 16px;border-bottom:2px dashed #cfbfa9">
 <div style="font-size:22px;line-height:27px;font-weight:bold">${escapeHtml(part)}</div>

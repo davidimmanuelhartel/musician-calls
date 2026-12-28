@@ -5,7 +5,7 @@ The POC is hosted at https://musician-calls.vercel.app.
 - Vercel project: https://vercel.com/davidimmanuelhartels-projects/musician-calls
 - Supabase project: https://supabase.com/dashboard/project/etwqitrdbmnkumqyvntg (personal organization, Stockholm / eu-north-1).
 - GitHub `main` is connected to Vercel for automatic deployment.
-- Database migrations through `20261228215247_confirmation_receipt.sql` are applied. Production credentials are configured in Vercel; local development continues using the separate Docker database.
+- Database migrations through `20261228223343_email_request.sql` are applied. Production credentials are configured in Vercel; local development continues using the separate Docker database.
 - Hosted Auth callbacks are configured for the production origin. Custom SMTP is still required for sign-in emails to users outside the Supabase project team. The free default sender also rejects custom email templates, so hosted emails retain Supabase defaults until SMTP is configured. The callback supports both standard PKCE links and custom token-hash links.
 
 The following steps document setup for another environment:
@@ -50,6 +50,8 @@ Owners can set regular weekdays and a shared local time range when creating the 
 
 ## Reply notifications
 Set server-only `RESEND_API_KEY` (sending permission) and `TUTTI_EMAIL_FROM` (e.g. `Tutti <replies@your-verified-domain.example>`) in Vercel Production and redeploy. Verify the sender domain in Resend first. The Resend test sender only delivers to the account owner. Set `APP_URL` to the canonical app origin. This is separate from Supabase sign-in email.
+
+Direct email requests use the saved substitute address and include a private response link. The editable note travels with the email and is not stored in the calls table. If delivery cannot be confirmed, the requester can use the manual draft with the same note and link. The database blocks repeat email requests by the same member to the same player in the same ensemble for the same start time within five minutes and limits email requests to 30 direct requests per member per hour.
 
 A saved reply or correction schedules an email in the language of the reply page to the original requester's current confirmed account email, provided they are still a member. The link opens the authenticated request. No guest token is included. Missing configuration disables delivery. Check Vercel logs for reply notification errors and Resend for delivery status. Transient errors are retried twice with one idempotency key. There is no persistent queue or backfill.
 

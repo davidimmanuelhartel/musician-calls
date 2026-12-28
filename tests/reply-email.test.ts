@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { confirmationEmail, replyEmail } from '../src/lib/reply-email';
+import { confirmationEmail, invitationEmail, replyEmail } from '../src/lib/reply-email';
 
 const call = {
   id: crypto.randomUUID(),
@@ -71,4 +71,35 @@ test('confirmed players get a self-contained ticket without a private dashboard 
       assert.doesNotMatch(body, /dashboard|invite=|href=/);
     }
   }
+});
+test('private invitation offers one reply link, with no login or automatic answer', () => {
+  const token = 'a'.repeat(64);
+  for (const locale of ['en', 'da'] as const) {
+    const mail = invitationEmail(
+      { ...call, sender: 'Ada <img>', venue: 'Main Hall', address: 'Test Road', token },
+      locale,
+      'https://tutti.davidhartel.com',
+    );
+    const link =
+      'https://tutti.davidhartel.com/' + locale + '/calls/' + call.id + '?invite=' + token;
+    assert.ok(mail.text.includes(link));
+    assert.ok(mail.html.includes('href="' + link + '"'));
+    assert.equal(mail.html.match(/href=/g)?.length, 1);
+    assert.ok(mail.html.includes(locale === 'en' ? 'Reply in Tutti' : 'Svar i Tutti'));
+    assert.ok(mail.html.includes('Ada &lt;img&gt;'));
+    assert.doesNotMatch(mail.html, /dashboard|<img|availability=/);
+    assert.doesNotMatch(mail.subject, /invite=/);
+  }
+});
+test('personal invitation preserves line breaks, escapes markup and allows an empty note', () => {
+  const data = { ...call, sender: 'Ada', venue: 'Main Hall', address: null, token: 'a'.repeat(64) };
+  const message = 'Hej!\n<b>Tak</b> & vi ses';
+  const mail = invitationEmail({ ...data, message }, 'da', 'https://example.org');
+  assert.ok(mail.text.includes(message));
+  assert.match(mail.html, /Hej!<br>&lt;b&gt;Tak&lt;\/b&gt; &amp; vi ses/);
+  assert.ok(mail.html.includes('Fra Ada'));
+  assert.deepEqual(
+    invitationEmail({ ...data, message: '  ' }, 'en', 'https://example.org'),
+    invitationEmail(data, 'en', 'https://example.org'),
+  );
 });

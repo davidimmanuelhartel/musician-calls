@@ -1623,10 +1623,20 @@ body:has(.request-sheet[open]) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: 0;
 }
-.quick-channels button:only-child,
-.quick-channels button:first-child:nth-last-child(2),
-.quick-channels .secondary {
+.quick-channels button:only-child {
   grid-column: 1/-1;
+}
+.request-body textarea {
+  min-height: 0;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.request-recipient {
+  overflow-wrap: anywhere;
+}
+.request-body .request-send {
+  width: 100%;
+  min-height: 52px;
 }
 .request-body .quick-channels button {
   min-height: 48px;
