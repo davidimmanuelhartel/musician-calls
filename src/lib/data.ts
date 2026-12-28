@@ -66,7 +66,7 @@ export async function ensembleCalls(id: string) {
 }
 export async function getRoster(id: string) {
   const db = await supabaseServer();
-  const { data, error } = await db.rpc('ensemble_roster', { ensemble: id });
+  const { data, error } = await db.rpc('member_roster', { ensemble: id });
   if (error) throw error;
   return data;
 }

@@ -1,4 +1,5 @@
 'use client';
+import { MemberPart } from './member-part';
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { dictionary, type Dictionary, type Locale } from '@/lib/i18n';
@@ -63,7 +64,7 @@ export function JoinEnsemble({
 }: {
   locale: Locale;
   token: string;
-  profile: { name: string; phone: string };
+  profile: { name: string; phone: string; instrument: string };
 }) {
   const t = dictionary(locale);
   const router = useRouter();
@@ -81,6 +82,8 @@ export function JoinEnsemble({
             token,
             name: data.get('name'),
             phone: data.get('phone'),
+            instrument: data.get('instrument'),
+            part_number: data.get('part_number') ?? '',
           });
           if (result.error) setError(result.error);
           else router.push(`/${locale}/ensembles/${result.id}`);
@@ -102,6 +105,7 @@ export function JoinEnsemble({
             autoComplete="name"
           />
         </label>
+        <MemberPart locale={locale} shared initial={profile.instrument} />
         <label className="field" style={{ marginTop: 18 }}>
           <span className="field-label">
             {t.phone} <small>{t.optional}</small>

@@ -1,3 +1,4 @@
+import { partLabel } from '@/lib/member-part';
 import { z } from 'zod';
 import { EnsembleTabs } from '@/components/ensemble-tabs';
 import { ScheduleButton } from '@/components/rehearsal-schedule';
@@ -45,6 +46,8 @@ export default async function EnsemblePage({
   ]);
   if (!ensemble) notFound();
   const t = dictionary(locale);
+  const me = members.find((member) => member.user_id === user.id);
+  const preferred = me?.instrument || profile?.instrument;
   const owner = ensemble.owner_id === user.id;
   const names = new Map(substitutes.map((s) => [s.id, s.name]));
   const { upcoming, past, now } = splitCalls(calls);
@@ -142,7 +145,7 @@ export default async function EnsemblePage({
         <Link className="profile-link" href={`/${locale}/profile?ensemble=${id}`}>
           <UserRound size={18} />
           {t.myProfile}
-          {profile?.instrument && <span> · {instrumentName(profile.instrument, locale)}</span>}
+          {me?.instrument && <span> · {partLabel(me.instrument, me.part_number, locale)}</span>}
         </Link>
       </div>
       <EnsembleTabs
@@ -188,7 +191,7 @@ export default async function EnsemblePage({
                   rehearsal_start: ensemble.rehearsal_start,
                   rehearsal_end: ensemble.rehearsal_end,
                 }}
-                preferred={profile?.instrument}
+                preferred={preferred}
                 substitutes={substitutes}
               />
             </div>
@@ -211,9 +214,20 @@ export default async function EnsemblePage({
                     <div>
                       <strong>{member.name}</strong>
                       <p className="hint">
+                        {member.instrument && (
+                          <>{partLabel(member.instrument, member.part_number, locale)} · </>
+                        )}
                         {member.user_id === ensemble.owner_id ? t.owner : t.member}
                       </p>
                     </div>
+                    {member.user_id === user.id && (
+                      <Link
+                        className="button secondary small"
+                        href={`/${locale}/profile?ensemble=${id}&view=members`}
+                      >
+                        {member.instrument ? t.editPart : t.addPart}
+                      </Link>
+                    )}
                     {owner && member.user_id !== user.id && (
                       <RemoveMember
                         locale={locale}

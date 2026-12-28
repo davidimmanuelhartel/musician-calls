@@ -45,7 +45,9 @@ export async function joinEnsemble(input: unknown): Promise<ActionResult> {
   if (!parsed.success) return { error: 'required' };
   if (!(await currentUser())) return { error: 'authError' };
   const db = await supabaseServer();
-  const { data, error } = await db.rpc('join_ensemble', {
+  const { data, error } = await db.rpc('join_with_part', {
+    player_instrument: parsed.data.instrument,
+    player_part: parsed.data.part_number,
     token: parsed.data.token,
     member_name: parsed.data.name,
     member_phone: parsed.data.phone,

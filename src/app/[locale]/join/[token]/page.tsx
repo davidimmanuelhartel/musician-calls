@@ -20,7 +20,11 @@ export default async function Join({
   if (user) {
     const db = await supabaseServer();
     profile = (
-      await db.from('organizer_profiles').select('name,phone').eq('id', user.id).maybeSingle()
+      await db
+        .from('organizer_profiles')
+        .select('name,phone,instrument')
+        .eq('id', user.id)
+        .maybeSingle()
     ).data;
   }
   return (
@@ -32,7 +36,11 @@ export default async function Join({
         <JoinEnsemble
           locale={locale}
           token={token}
-          profile={{ name: profile?.name || '', phone: profile?.phone || '' }}
+          profile={{
+            instrument: profile?.instrument || '',
+            name: profile?.name || '',
+            phone: profile?.phone || '',
+          }}
         />
       ) : (
         <SignIn joining locale={locale} next={`/${locale}/join/${token}`} />

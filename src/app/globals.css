@@ -1746,3 +1746,35 @@ body:has(.request-sheet[open]) {
     display: none;
   }
 }
+
+.member-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+.member-part input {
+  width: 6.5rem;
+}
+.member-part input:disabled {
+  background: #f6f5f2;
+}
+.member-part select {
+  min-width: 0;
+}
+.login .member-part {
+  margin-top: 18px;
+}
+.member-row .hint {
+  overflow-wrap: anywhere;
+}
+.profile-ensembles {
+  margin-bottom: 24px;
+}
+.profile-ensembles h2 {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+.profile-ensembles .text-link {
+  text-align: right;
+}

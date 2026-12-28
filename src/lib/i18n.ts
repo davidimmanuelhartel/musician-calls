@@ -7,7 +7,11 @@ export const en = {
   substitutes: 'Substitutes',
   requestFrom: 'Request from',
   myProfile: 'My profile',
-  instrumentHint: 'Players of your instrument appear first in your substitute list.',
+  partNumber: 'Part no.',
+  editPart: 'Edit part',
+  addPart: 'Add instrument',
+  sharedPart: 'Members can see your instrument and optional part number in this ensemble.',
+  instrumentHint: 'Private default for sorting substitutes when you have no ensemble instrument.',
   askPlayer: 'Ask to play',
   closeSheet: 'Close',
   readyToShare: 'Ready to share',
@@ -117,7 +121,7 @@ export const en = {
   joinIntro:
     'You have been invited to a private ensemble. Sign in to join the same workspace as your orchestra.',
   joinNote:
-    'Members can ask substitutes directly and see their replies. Your name is visible to other members.',
+    'Members can ask substitutes directly and see their replies. Members can see your name, instrument and optional part number.',
   invalidInvite: 'This invite is invalid or has expired. Ask the ensemble owner for a new link.',
   ensembleAccess: 'You do not have access to this ensemble. Ask the owner for an invitation.',
   ensembleExists: 'You already have an ensemble with this name. Open its page instead.',
@@ -290,7 +294,12 @@ export const da: Dictionary = {
   substitutes: 'Vikarer',
   requestFrom: 'Forespørgsel fra',
   myProfile: 'Min profil',
-  instrumentHint: 'Vikarer på dit instrument vises først i listen.',
+  partNumber: 'Stemme nr.',
+  editPart: 'Ret stemme',
+  addPart: 'Tilføj instrument',
+  sharedPart: 'Medlemmer her kan se dit instrument og dit eventuelle stemmenummer.',
+  instrumentHint:
+    'Privat valg til sortering af vikarer, når du ikke har valgt et instrument i ensemblet.',
   askPlayer: 'Spørg om vikariat',
   closeSheet: 'Luk',
   readyToShare: 'Klar til at dele',
@@ -401,7 +410,7 @@ export const da: Dictionary = {
   joinIntro:
     'Du er inviteret til et privat ensemble. Log ind for at bruge den samme side som dit orkester.',
   joinNote:
-    'Medlemmer kan spørge vikarer direkte og se deres svar. Andre medlemmer kan se dit navn.',
+    'Medlemmer kan spørge vikarer direkte og se deres svar. Andre medlemmer kan se dit navn, instrument og eventuelle stemmenummer.',
   invalidInvite: 'Invitationen er ugyldig eller udløbet. Bed ensemblets ejer om et nyt link.',
   ensembleAccess: 'Du har ikke adgang til dette ensemble. Bed ejeren om en invitation.',
   ensembleExists: 'Du har allerede et ensemble med dette navn. Åbn dets side i stedet.',

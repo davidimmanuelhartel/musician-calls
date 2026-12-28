@@ -252,16 +252,22 @@ export type Database = {
       ensemble_members: {
         Row: {
           ensemble_id: string
+          instrument: string | null
+          part_number: number | null
           joined_at: string
           user_id: string
         }
         Insert: {
           ensemble_id: string
+          instrument?: string | null
+          part_number?: number | null
           joined_at?: string
           user_id: string
         }
         Update: {
           ensemble_id?: string
+          instrument?: string | null
+          part_number?: number | null
           joined_at?: string
           user_id?: string
         }
@@ -471,6 +477,18 @@ export type Database = {
       can_delete_staged_pdf: { Args: { path: string }; Returns: boolean }
       can_read_call_pdf: { Args: { path: string }; Returns: boolean }
       create_ensemble_invite: { Args: { ensemble: string }; Returns: string }
+      member_roster: {
+        Args: { ensemble: string }
+        Returns: { user_id: string; name: string; joined_at: string; instrument: string | null; part_number: number | null }[]
+      }
+      join_with_part: {
+        Args: { token: string; member_name: string; member_phone: string; player_instrument: string; player_part: number | null }
+        Returns: string
+      }
+      save_member_profile: {
+        Args: { ensemble: string; member_name: string; member_phone: string; player_instrument: string; player_part: number | null }
+        Returns: undefined
+      }
       ensemble_roster: {
         Args: { ensemble: string }
         Returns: {

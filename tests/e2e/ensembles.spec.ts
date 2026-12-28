@@ -83,6 +83,19 @@ test('private ensemble membership gates calls, responses, defaults, edits, and r
     (await member.db.rpc('join_ensemble', { token: invite.data, member_name: 'Member One' })).data,
   ).toBe(id);
   expect((await owner.db.rpc('ensemble_roster', { ensemble: id })).data).toHaveLength(2);
+  const part = {
+    ensemble: id,
+    member_name: 'Member One',
+    member_phone: '',
+    player_instrument: 'trombone',
+    player_part: 2,
+  };
+  expect((await outsider.db.rpc('save_member_profile', part)).error).not.toBeNull();
+  expect((await member.db.rpc('save_member_profile', part)).error).toBeNull();
+  expect((await owner.db.rpc('member_roster', { ensemble: id })).data).toContainEqual(
+    expect.objectContaining({ user_id: member.id, instrument: 'trombone', part_number: 2 }),
+  );
+  expect((await outsider.db.rpc('member_roster', { ensemble: id })).data).toEqual([]);
   expect((await member.db.from('ensemble_invites').select('*')).error).not.toBeNull();
   expect(
     (await member.db.rpc('create_ensemble_invite', { ensemble: id })).error?.message,

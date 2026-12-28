@@ -1,3 +1,4 @@
+import { memberPartSchema } from './member-part';
 import { z } from 'zod';
 import { ensembleTypes, seatingSchema } from './seating';
 import type { Database } from './database.types';
@@ -24,7 +25,7 @@ export const ensembleSchema = rehearsalSchema.safeExtend({
   organizer_name: z.string().trim().min(1).max(100),
   organizer_phone: z.string().trim().max(40).default(''),
 });
-export const joinSchema = z.object({
+export const joinSchema = memberPartSchema.safeExtend({
   token: z.string().regex(/^[a-f0-9]{64}$/),
   name: z.string().trim().min(1).max(100),
   phone: z.string().trim().max(40).default(''),

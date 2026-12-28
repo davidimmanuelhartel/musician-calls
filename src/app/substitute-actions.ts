@@ -4,7 +4,7 @@ import { eventTimes } from '@/lib/domain';
 import { headers } from 'next/headers';
 import { authOrigin } from '@/lib/auth-origin';
 import { sendInvitation } from '@/lib/notify-reply';
-import { instruments } from '@/lib/i18n';
+import { memberPartSchema } from '@/lib/member-part';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
@@ -124,24 +124,29 @@ export async function requestSubstitute(input: unknown) {
 }
 
 export async function updateProfile(input: unknown) {
-  const parsed = z
-    .object({
+  const parsed = memberPartSchema
+    .safeExtend({
       name: z.string().trim().min(1).max(100),
       phone: z.string().trim().max(40),
-      instrument: z.union([
-        z.enum(Object.keys(instruments) as [string, ...string[]]),
-        z.literal(''),
-      ]),
+      ensemble: z.uuid().optional(),
     })
     .safeParse(input);
   if (!parsed.success) return { error: 'required' } as const;
   const user = await currentUser();
   if (!user) return { error: 'authError' } as const;
   const db = await supabaseServer();
-  const { name, phone, instrument } = parsed.data;
-  const { error } = await db
-    .from('organizer_profiles')
-    .upsert({ id: user.id, name, phone: phone || null, instrument: instrument || null });
+  const { name, phone, instrument, ensemble, part_number } = parsed.data;
+  const { error } = ensemble
+    ? await db.rpc('save_member_profile', {
+        ensemble,
+        member_name: name,
+        member_phone: phone,
+        player_instrument: instrument,
+        player_part: part_number,
+      })
+    : await db
+        .from('organizer_profiles')
+        .upsert({ id: user.id, name, phone: phone || null, instrument: instrument || null });
   if (error) return { error: 'genericError' } as const;
   revalidatePath('/', 'layout');
   return { success: true } as const;

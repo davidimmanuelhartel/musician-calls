@@ -1,16 +1,19 @@
 'use client';
+import { MemberPart } from './member-part';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { dictionary, instruments, type Locale } from '@/lib/i18n';
+import { dictionary, type Locale } from '@/lib/i18n';
 import { updateProfile } from '@/app/substitute-actions';
 export function ProfileForm({
   locale,
   profile,
   back,
+  ensemble,
 }: {
   locale: Locale;
   profile: { name: string; phone: string; instrument: string };
   back: string;
+  ensemble?: { id: string; name: string; part: number | null };
 }) {
   const t = dictionary(locale),
     router = useRouter();
@@ -40,21 +43,22 @@ export function ProfileForm({
           {t.name} *<input name="name" required maxLength={100} defaultValue={profile.name} />
         </label>
         <label className="field">
-          {t.instrument}
-          <select name="instrument" defaultValue={profile.instrument}>
-            <option value="">{t.chooseInstrument}</option>
-            {Object.entries(instruments).map(([id, names]) => (
-              <option key={id} value={id}>
-                {names[locale === 'da' ? 1 : 0]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <p className="hint">{t.instrumentHint}</p>
-        <label className="field">
           {t.phone} ({t.optional})
           <input name="phone" type="tel" maxLength={40} defaultValue={profile.phone} />
         </label>
+        {ensemble && (
+          <>
+            <input type="hidden" name="ensemble" value={ensemble.id} />
+            <strong>{ensemble.name}</strong>
+          </>
+        )}
+        <MemberPart
+          locale={locale}
+          initial={profile.instrument}
+          shared={!!ensemble}
+          part={ensemble?.part}
+        />
+        <p className="hint">{ensemble ? t.sharedPart : t.instrumentHint}</p>
         {error && (
           <p className="alert" role="alert">
             {error}
