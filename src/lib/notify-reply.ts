@@ -72,7 +72,7 @@ export async function notifyReply(
 
 async function sendReplyEmail(
   key: string,
-  message: { from: string; to: string[]; subject: string; text: string },
+  message: { from: string; to: string[]; subject: string; text: string; html: string },
 ) {
   const id = randomUUID();
   for (let attempt = 0; attempt < 3; attempt++) {

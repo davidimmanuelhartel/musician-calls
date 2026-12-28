@@ -34,5 +34,24 @@ test('a change from yes is explicit and no longer suggests confirming the musici
     assert.ok(mail.subject.includes('Ja → ' + label));
     assert.ok(mail.text.includes('/da/dashboard/'));
     assert.doesNotMatch(mail.text, /bekræft/);
+    assert.ok(mail.html.includes('Tidligere svar · Ja'));
+    assert.ok(mail.html.includes(label));
+    assert.doesNotMatch(mail.html, /Bekræft/);
   }
+});
+test('HTML reply escapes names and links only to the private dashboard', () => {
+  const mail = replyEmail(
+    { ...call, ensemble_name: 'City & Band', position: '<b>Solo</b>' },
+    'Ella <img src=x>',
+    'available',
+    undefined,
+    'en',
+    'https://example.org',
+  );
+  assert.match(mail.html, /City &amp; Band/);
+  assert.match(mail.html, /&lt;b&gt;Solo/);
+  assert.doesNotMatch(mail.html, /<img|invite=/);
+  assert.ok(mail.html.includes('href="https://example.org/en/dashboard/' + call.id + '"'));
+  assert.match(mail.html, /16:30–19:00/);
+  assert.match(mail.html, /can play/);
 });
