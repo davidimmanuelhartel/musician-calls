@@ -1,3 +1,5 @@
+import { ScheduleButton } from '@/components/rehearsal-schedule';
+import { regularLabel } from '@/lib/rehearsals';
 import Image from 'next/image';
 import Link from 'next/link';
 import { SubstituteDirectory } from '@/components/substitute-directory';
@@ -53,7 +55,11 @@ export default async function EnsemblePage({
   const renderCall = (call: (typeof calls)[number]) => {
     const rows = responses.filter((r) => r.call_id === call.id);
     return (
-      <article className="dashboard-row" key={call.id}>
+      <Link
+        className="dashboard-row tappable"
+        key={call.id}
+        href={`/${locale}/dashboard/${call.id}`}
+      >
         <div>
           <h3>
             {call.direct_recipient
@@ -74,12 +80,12 @@ export default async function EnsemblePage({
         </div>
         <div className="dashboard-actions">
           <span className={`badge ${callStatus(call, now)}`}>{t[callStatus(call, now)]}</span>
-          <Link className="button secondary small" href={`/${locale}/dashboard/${call.id}`}>
+          <span className="button secondary small">
             {t.viewResponses}
             <ArrowUpRight />
-          </Link>
+          </span>
         </div>
-      </article>
+      </Link>
     );
   };
   return (
@@ -98,16 +104,21 @@ export default async function EnsemblePage({
 
           <p>
             {ensemble.venue}
-            {ensemble.rehearsal_start && ensemble.rehearsal_end && (
-              <>
-                {' '}
-                ·{' '}
-                <span>
-                  {ensemble.rehearsal_start.slice(0, 5)}–{ensemble.rehearsal_end.slice(0, 5)}
-                </span>
-              </>
-            )}
+            {(!owner || !ensemble.rehearsal_days.length) &&
+              ensemble.rehearsal_start &&
+              ' · ' + regularLabel(ensemble, locale)}
           </p>
+          {owner && (
+            <ScheduleButton
+              locale={locale}
+              schedule={{
+                rehearsal_days: ensemble.rehearsal_days,
+                rehearsal_start: ensemble.rehearsal_start,
+                rehearsal_end: ensemble.rehearsal_end,
+              }}
+              id={id}
+            />
+          )}
         </div>
         <Link className="profile-link" href={`/${locale}/profile?ensemble=${id}`}>
           <UserRound size={18} />
@@ -159,6 +170,7 @@ export default async function EnsemblePage({
               id,
               name: ensemble.name,
               venue: ensemble.venue,
+              rehearsal_days: ensemble.rehearsal_days,
               rehearsal_start: ensemble.rehearsal_start,
               rehearsal_end: ensemble.rehearsal_end,
             }}
@@ -209,8 +221,7 @@ export default async function EnsemblePage({
               <strong>{ensemble.venue}</strong>
               {ensemble.rehearsal_start && (
                 <span>
-                  {t.rehearsal} · {ensemble.rehearsal_start.slice(0, 5)}–
-                  {ensemble.rehearsal_end?.slice(0, 5)}
+                  {t.rehearsal} · {regularLabel(ensemble, locale)}
                 </span>
               )}
               {ensemble.address && <span>{ensemble.address}</span>}

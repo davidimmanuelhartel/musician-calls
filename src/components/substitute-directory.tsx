@@ -171,19 +171,19 @@ export function SubstituteDirectory({
             <h3 className="instrument-group">{label}</h3>
             {rows.map((s) => (
               <article className="substitute-row" key={s.id}>
-                <div className="player">
-                  <span className="initials" aria-hidden="true">
-                    {s.name
-                      .split(/\s+/)
-                      .slice(0, 2)
-                      .map((p) => p[0])
-                      .join('')
-                      .toUpperCase()}
+                <button className="ask-row" type="button" onClick={() => setPlayer(s)}>
+                  <span className="player">
+                    <span className="initials" aria-hidden="true">
+                      {s.name
+                        .split(/\s+/)
+                        .slice(0, 2)
+                        .map((p) => p[0])
+                        .join('')
+                        .toUpperCase()}
+                    </span>
+                    <strong>{s.name}</strong>
                   </span>
-                  <strong>{s.name}</strong>
-                </div>
-                <button className="button small" type="button" onClick={() => setPlayer(s)}>
-                  {t.askPlayer}
+                  <span className="button small">{t.askPlayer}</span>
                 </button>
                 <details className="contact-options">
                   <summary>{t.moreActions}</summary>

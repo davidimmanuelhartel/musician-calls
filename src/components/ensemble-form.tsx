@@ -1,4 +1,5 @@
 'use client';
+import { ScheduleFields, scheduleValues } from './rehearsal-schedule';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { dictionary, type Dictionary, type Locale } from '@/lib/i18n';
@@ -26,8 +27,6 @@ export function EnsembleForm({
   const [error, setError] = useState('');
   const [id, setId] = useState(ensemble?.id || '');
   const [values, setValues] = useState<Record<string, string>>({
-    rehearsal_start: ensemble?.rehearsal_start?.slice(0, 5) || '',
-    rehearsal_end: ensemble?.rehearsal_end?.slice(0, 5) || '',
     name: ensemble?.name || '',
     venue: ensemble?.venue || '',
     address: ensemble?.address || '',
@@ -65,13 +64,21 @@ export function EnsembleForm({
         setError('');
         const identifier = id || crypto.randomUUID();
         setId(identifier);
-        const input = { ...values, id: identifier, ensemble_type: ensembleType, seating: chairs };
+        const input = {
+          ...values,
+          ...scheduleValues(e.currentTarget),
+          id: identifier,
+          ensemble_type: ensembleType,
+          seating: chairs,
+        };
         const parsed = ensembleSchema.safeParse(input);
         if (!parsed.success) {
           setError(
-            parsed.error.issues.some((i) => i.path[0] === 'rehearsal_end')
-              ? 'invalidRange'
-              : 'required',
+            input.rehearsal_days.length && !input.rehearsal_start
+              ? 'scheduleError'
+              : parsed.error.issues.some((i) => i.path[0] === 'rehearsal_end')
+                ? 'invalidRange'
+                : 'required',
           );
           setBusy(false);
           return;
@@ -100,13 +107,7 @@ export function EnsembleForm({
         </section>
         <section className="form-panel">
           <h2>{t.rehearsal}</h2>
-          <div className="time-pair">
-            {field('rehearsal_start', t.startTime, false, 5, 'time')}
-            {field('rehearsal_end', t.endTime, false, 5, 'time')}
-          </div>
-          <p className="hint">
-            {t.regularHint} {t.timezone}
-          </p>
+          <ScheduleFields locale={locale} schedule={ensemble} />
         </section>
         <SeatingEditor
           locale={locale}

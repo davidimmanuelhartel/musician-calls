@@ -44,6 +44,7 @@ test('mobile: bilingual draft, PDF, verified publish, anonymous response, select
   await page.getByLabel('Ensemble name').fill(`Test Orchestra ${suffix}`);
   await page.getByLabel('Venue / location').fill('Frederiksberg Musikhus');
   await page.getByLabel('Your name').fill('Test Organizer');
+  await page.locator('.weekdays label').first().click();
   await page.locator('[name=rehearsal_start]').fill('16:30');
   await page.locator('[name=rehearsal_end]').fill('21:00');
   await page.getByRole('button', { name: 'Create an ensemble', exact: true }).click();
@@ -63,10 +64,16 @@ test('mobile: bilingual draft, PDF, verified publish, anonymous response, select
   await expect(page.locator('.substitute-row').getByText('David Musician')).toBeVisible();
   await page.locator('#substitutes').screenshot({ path: 'test-results/substitutes-mobile.png' });
   await page.getByRole('button', { name: 'Ask to play' }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Date').fill(tomorrow);
+  const dialog = page.locator('dialog[open]');
+  await expect(dialog.locator('.date-choices button')).toHaveCount(3);
+  await expect(dialog.locator('.date-choices button').first()).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await dialog.getByRole('button', { name: 'Other date' }).click();
+  await dialog.locator('input[type=date]').fill(tomorrow);
   await expect(dialog.getByText('16:30–21:00')).toBeVisible();
-  await dialog.getByRole('button', { name: 'Prepare invitation' }).click();
+  await dialog.getByRole('button', { name: 'Copy link' }).click();
   const directSms = await dialog.getByRole('link', { name: 'SMS' }).getAttribute('href');
   expect(decodeURIComponent(directSms!)).toContain('Test Organizer');
   await expect(dialog.getByRole('link', { name: 'Email' })).toHaveCount(0);

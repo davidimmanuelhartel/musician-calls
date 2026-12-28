@@ -1,7 +1,7 @@
 'use server';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { ensembleSchema, joinSchema } from '@/lib/ensembles';
+import { rehearsalSchema, ensembleSchema, joinSchema } from '@/lib/ensembles';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
 import type { ActionResult } from './actions';
 export async function saveEnsemble(input: unknown, existingId?: string): Promise<ActionResult> {
@@ -67,4 +67,19 @@ export async function removeMember(ensembleId: string, userId: string): Promise<
   if (error) return { error: 'ensembleAccess' };
   revalidatePath('/', 'layout');
   return { success: true };
+}
+
+export async function saveRehearsal(id: string, input: unknown) {
+  const parsed = rehearsalSchema.safeParse(input);
+  if (!parsed.success || !z.uuid().safeParse(id).success) return { error: 'invalidRange' } as const;
+  const db = await supabaseServer();
+  const { error } = await db.rpc('set_rehearsal', {
+    ensemble: id,
+    days: parsed.data.rehearsal_days,
+    starts: parsed.data.rehearsal_start || null,
+    ends: parsed.data.rehearsal_end || null,
+  });
+  if (error) return { error: 'genericError' } as const;
+  revalidatePath('/', 'layout');
+  return { success: true } as const;
 }

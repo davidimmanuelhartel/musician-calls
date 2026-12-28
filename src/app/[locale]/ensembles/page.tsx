@@ -1,3 +1,4 @@
+import { regularLabel } from '@/lib/rehearsals';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ArrowUpRight, Plus, Users } from 'lucide-react';
@@ -29,14 +30,10 @@ export default async function Ensembles({ params }: { params: Promise<{ locale: 
           </form>
         </div>
       </div>
-      <Link className="button" style={{ marginBottom: 24 }} href={`/${locale}/ensembles/new`}>
-        <Plus />
-        {t.newEnsemble}
-      </Link>
       {ensembles.length ? (
         <div className="cards">
           {ensembles.map((e) => (
-            <article className="call-card" key={e.id}>
+            <Link className="call-card tappable" key={e.id} href={`/${locale}/ensembles/${e.id}`}>
               <div className="card-top">
                 <span className="instrument-icon">
                   <Users />
@@ -46,13 +43,13 @@ export default async function Ensembles({ params }: { params: Promise<{ locale: 
               <h3>{e.name}</h3>
               <p>{e.venue}</p>
               <div className="card-bottom">
-                <span className="hint">{t.privateEnsemble}</span>
-                <Link className="text-link" href={`/${locale}/ensembles/${e.id}`}>
+                <span className="hint">{regularLabel(e, locale) || t.privateEnsemble}</span>
+                <span className="text-link">
                   {t.openEnsemble}
                   <ArrowUpRight />
-                </Link>
+                </span>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
       ) : (
@@ -62,6 +59,14 @@ export default async function Ensembles({ params }: { params: Promise<{ locale: 
           <p>{t.noEnsemblesText}</p>
         </div>
       )}
+      <Link
+        className={ensembles.length ? 'button secondary small' : 'button'}
+        style={{ marginTop: 24 }}
+        href={`/${locale}/ensembles/new`}
+      >
+        <Plus />
+        {t.newEnsemble}
+      </Link>
     </div>
   );
 }

@@ -325,6 +325,7 @@ export type Database = {
           id: string
           name: string
           owner_id: string
+          rehearsal_days: number[]
           rehearsal_start: string | null
           rehearsal_end: string | null
           seating: Json
@@ -341,6 +342,7 @@ export type Database = {
           id?: string
           name: string
           owner_id: string
+          rehearsal_days?: number[]
           rehearsal_start?: string | null
           rehearsal_end?: string | null
           seating?: Json
@@ -357,6 +359,7 @@ export type Database = {
           id?: string
           name?: string
           owner_id?: string
+          rehearsal_days?: number[]
           rehearsal_start?: string | null
           rehearsal_end?: string | null
           seating?: Json
@@ -497,6 +500,10 @@ export type Database = {
       }
       remove_substitute: {
         Args: { ensemble: string; substitute: string }
+        Returns: undefined
+      }
+      set_rehearsal: {
+        Args: { ensemble: string; days: number[]; starts: string | null; ends: string | null }
         Returns: undefined
       }
       save_ensemble: {

@@ -1360,21 +1360,28 @@ input {
   font-size: 16px;
   background: var(--cream);
 }
-.directory .substitute-row > .button {
-  grid-column: 2;
-  grid-row: 1/3;
-  align-self: start;
+.directory .ask-row {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  text-align: left;
+  width: 100%;
+}
+.ask-row .button {
+  flex: none;
 }
 .contact-options {
   grid-column: 1/-1;
   margin-left: 52px;
-  margin-top: -8px;
 }
 .contact-options summary {
   width: fit-content;
   font-size: 13px;
   color: var(--muted);
-  padding: 3px 0;
+  padding: 8px 0;
 }
 .contact-options .contact-links {
   margin: 14px 0;
@@ -1478,5 +1485,186 @@ body:has(.request-sheet[open]) {
   .request-body,
   .request-title {
     padding: 20px;
+  }
+}
+
+.tappable:hover,
+.tappable:focus-visible {
+  border-color: var(--ink);
+}
+.ask-row:hover .button,
+.ask-row:focus-visible .button,
+.dashboard-row:hover .button {
+  background: var(--ink);
+  color: white;
+  box-shadow: 0 0 0 2px var(--orange);
+}
+.ensemble-nav a {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  flex: 1;
+}
+.ensemble-nav {
+  gap: 0;
+}
+.ensemble-home .schedule-button,
+.ensemble-home .profile-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 650;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #f6f5f2;
+}
+.ensemble-home .schedule-button {
+  margin-top: 10px;
+  background: var(--cream);
+}
+.schedule-button:hover,
+.ensemble-home .profile-link:hover {
+  outline: 1px solid var(--ink);
+  text-decoration: none;
+}
+.schedule-fields {
+  min-width: 0;
+}
+.schedule-fields fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+}
+.schedule-fields legend,
+.date-picker > strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+.schedule-fields .hint {
+  margin: 8px 0 14px;
+}
+.weekdays,
+.date-choices {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+.weekdays label {
+  position: relative;
+  cursor: pointer;
+}
+.weekdays span,
+.date-choices button {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  background: white;
+}
+.weekdays input:checked + span,
+.date-choices button[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+}
+.weekdays input:focus-visible + span {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+.date-choices {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.date-choices button {
+  padding: 9px 2px;
+  line-height: 1.45;
+}
+.date-choices button strong {
+  font-size: 16px;
+}
+.date-choices button span {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+}
+.date-choices button:hover,
+.weekdays label:hover span {
+  border-color: var(--orange);
+}
+.request-body .regular-time button,
+.alternate-date {
+  font-size: 14px;
+  min-height: 44px;
+  padding: 8px 14px;
+  background: #f6f5f2;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.alternate-date {
+  width: 100%;
+  margin-top: 8px;
+}
+.request-body .regular-time strong {
+  font-size: 18px;
+}
+.date-field input {
+  cursor: pointer;
+  min-height: 48px;
+}
+.request-body .quick-channels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+.quick-channels button:only-child,
+.quick-channels button:first-child:nth-last-child(2),
+.quick-channels .secondary {
+  grid-column: 1/-1;
+}
+.request-body .quick-channels button {
+  min-height: 48px;
+  padding: 12px 8px;
+}
+.request-sheet .request-title h2 {
+  padding-right: 22px;
+}
+@media (max-width: 560px) {
+  .ensemble-home > .section-head {
+    position: relative;
+  }
+  .ensemble-home .page-title {
+    width: 100%;
+  }
+  .ensemble-home > .section-head .eyebrow {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding-right: 115px;
+  }
+  .ensemble-home > .section-head > .profile-link {
+    position: absolute;
+    top: 0;
+    right: 0;
+    font-size: 13px;
+  }
+  .ensemble-home .profile-link span {
+    display: none;
+  }
+  .ensemble-home .schedule-button {
+    width: 100%;
+    justify-content: center;
+  }
+  .ensemble-home .ensemble-nav a {
+    flex: auto;
+  }
+  .weekdays span {
+    font-size: 11px;
   }
 }
