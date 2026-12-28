@@ -135,6 +135,8 @@ export default async function EnsemblePage({
               locale={locale}
               schedule={{
                 rehearsal_days: ensemble.rehearsal_days,
+                rehearsal_interval: ensemble.rehearsal_interval,
+                rehearsal_from: ensemble.rehearsal_from,
                 rehearsal_start: ensemble.rehearsal_start,
                 rehearsal_end: ensemble.rehearsal_end,
               }}
@@ -188,6 +190,8 @@ export default async function EnsemblePage({
                   name: ensemble.name,
                   venue: ensemble.venue,
                   rehearsal_days: ensemble.rehearsal_days,
+                  rehearsal_interval: ensemble.rehearsal_interval,
+                  rehearsal_from: ensemble.rehearsal_from,
                   rehearsal_start: ensemble.rehearsal_start,
                   rehearsal_end: ensemble.rehearsal_end,
                 }}

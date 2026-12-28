@@ -4,12 +4,14 @@ import { clockTime } from '@/lib/clock';
 import { useRef, useState } from 'react';
 import { CalendarDays, Pencil, X } from 'lucide-react';
 import { dictionary, type Locale } from '@/lib/i18n';
-import { regularLabel, weekday, type Schedule } from '@/lib/rehearsals';
+import { cycles, upcomingRehearsals, regularLabel, weekday, type Schedule } from '@/lib/rehearsals';
 import { saveRehearsal } from '@/app/ensemble-actions';
 
 export function scheduleValues(form: HTMLFormElement) {
   const data = new FormData(form);
   return {
+    rehearsal_interval: Number(data.get('rehearsal_interval') || 1),
+    rehearsal_from: data.get('rehearsal_from') || null,
     rehearsal_days: data.getAll('rehearsal_days').map(Number),
     rehearsal_start: clockTime(String(data.get('rehearsal_start') || '')),
     rehearsal_end: clockTime(String(data.get('rehearsal_end') || '')),
@@ -17,6 +19,21 @@ export function scheduleValues(form: HTMLFormElement) {
 }
 export function ScheduleFields({ locale, schedule }: { locale: Locale; schedule?: Schedule }) {
   const t = dictionary(locale);
+  const [days, setDays] = useState(schedule?.rehearsal_days ?? []);
+  const [interval, setIntervalWeeks] = useState(schedule?.rehearsal_interval ?? 1);
+  const [anchor, setAnchor] = useState(schedule?.rehearsal_from ?? '');
+  const [times, setTimes] = useState([schedule?.rehearsal_start, schedule?.rehearsal_end]);
+  const weekly = {
+    rehearsal_days: days,
+    rehearsal_start: times[0] || null,
+    rehearsal_end: times[1] || null,
+  };
+  const recurring = days.length > 0 && interval > 1;
+  const preview =
+    recurring && anchor && /^\d{4}-\d{2}-\d{2}$/.test(anchor)
+      ? upcomingRehearsals({ ...weekly, rehearsal_interval: interval, rehearsal_from: anchor })
+          .dates
+      : [];
   return (
     <div className="schedule-fields">
       <fieldset>
@@ -30,19 +47,82 @@ export function ScheduleFields({ locale, schedule }: { locale: Locale; schedule?
                 aria-label={weekday(day, locale, 'long')}
                 name="rehearsal_days"
                 value={day}
-                defaultChecked={schedule?.rehearsal_days.includes(day)}
+                checked={days.includes(day)}
+                onChange={(e) =>
+                  setDays(e.target.checked ? [...days, day] : days.filter((d) => d !== day))
+                }
               />
               <span>{weekday(day, locale).replace('.', '')}</span>
             </label>
           ))}
         </div>
       </fieldset>
-      <p className="hint">{t.noRepeat}</p>
+      {!days.length ? (
+        <p className="hint">{t.noRepeat}</p>
+      ) : (
+        <div className="rehearsal-cycle">
+          <label>
+            {t.repeat}
+            <select
+              name="rehearsal_interval"
+              value={interval}
+              onChange={(e) => {
+                setIntervalWeeks(Number(e.target.value));
+                if (!anchor) {
+                  const { dates, today } = upcomingRehearsals({
+                    ...weekly,
+                    rehearsal_start: weekly.rehearsal_start || '23:58',
+                    rehearsal_end: weekly.rehearsal_end || '23:59',
+                  });
+                  setAnchor(dates[0] || today);
+                }
+              }}
+            >
+              {cycles[locale].map((label, i) => (
+                <option key={label} value={i + 1}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          {recurring && (
+            <label>
+              {t.starting}
+              <input
+                type="date"
+                name="rehearsal_from"
+                required
+                min="1900-01-01"
+                max="9999-12-31"
+                value={anchor}
+                onChange={(e) => setAnchor(e.target.value)}
+              />
+            </label>
+          )}
+        </div>
+      )}
       <RehearsalTimes
         locale={locale}
+        onChange={(start, end) => setTimes([start, end])}
         start={schedule?.rehearsal_start?.slice(0, 5)}
         end={schedule?.rehearsal_end?.slice(0, 5)}
       />
+      {preview.length > 0 && (
+        <div className="cycle-preview" aria-live="polite">
+          <strong>{t.chooseRehearsal}</strong>
+          <div>
+            {preview.map((date) => (
+              <time key={date} dateTime={date}>
+                {new Intl.DateTimeFormat(locale === 'da' ? 'da-DK' : 'en-GB', {
+                  day: 'numeric',
+                  month: 'short',
+                  timeZone: 'UTC',
+                }).format(new Date(date))}
+              </time>
+            ))}
+          </div>
+        </div>
+      )}
       <p className="hint">{t.timezone}</p>
     </div>
   );

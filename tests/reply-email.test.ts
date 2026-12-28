@@ -84,7 +84,10 @@ test('private invitation offers one reply link, with no login or automatic answe
       'https://tutti.davidhartel.com/' + locale + '/calls/' + call.id + '?invite=' + token;
     assert.ok(mail.text.includes(link));
     assert.ok(mail.html.includes('href="' + link + '"'));
-    assert.equal(mail.html.match(/href=/g)?.length, 1);
+    const calendar = link.replace('?invite=', '/tutti.ics?invite=');
+    assert.ok(mail.html.includes('href="' + calendar + '"'));
+    assert.ok(mail.text.includes(calendar));
+    assert.equal(mail.html.match(/href=/g)?.length, 2);
     assert.ok(mail.html.includes(locale === 'en' ? 'Reply in Tutti' : 'Svar i Tutti'));
     assert.ok(mail.html.includes('Ada &lt;img&gt;'));
     assert.doesNotMatch(mail.html, /dashboard|<img|availability=/);

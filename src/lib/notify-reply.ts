@@ -1,4 +1,5 @@
 import 'server-only';
+import { calendarEvent } from './calendar';
 import { createHash, randomUUID } from 'node:crypto';
 import { supabaseAdmin } from './supabase/server';
 import { confirmationEmail, invitationEmail, replyEmail } from './reply-email';
@@ -72,7 +73,14 @@ export async function notifyReply(
 
 async function sendEmail(
   key: string,
-  message: { from: string; to: string[]; subject: string; text: string; html: string },
+  message: {
+    from: string;
+    to: string[];
+    subject: string;
+    text: string;
+    html: string;
+    attachments?: { filename: string; content: string; content_type: string }[];
+  },
   id: string = randomUUID(),
 ) {
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -121,7 +129,9 @@ export async function notifySelection(
     const [request, reply] = await Promise.all([
       db
         .from('calls')
-        .select('id,ensemble_id,ensemble_name,position,instrument,call_at,end_at,venue,address')
+        .select(
+          'id,ensemble_id,ensemble_name,position,instrument,call_at,end_at,venue,address,published_at,filled_at',
+        )
         .eq('id', callId)
         .eq('status', 'filled')
         .single(),
@@ -149,6 +159,13 @@ export async function notifySelection(
       RESEND_API_KEY,
       {
         ...confirmationEmail(request.data, locale, message),
+        attachments: [
+          {
+            filename: 'tutti.ics',
+            content_type: 'text/calendar',
+            content: Buffer.from(calendarEvent(request.data, locale, true)).toString('base64'),
+          },
+        ],
         from: TUTTI_EMAIL_FROM,
         to: [r.email],
       },

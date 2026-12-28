@@ -14,7 +14,7 @@ export function RehearsalTimes({
   start?: string;
   end?: string;
   request?: boolean;
-  onChange?: () => void;
+  onChange?: (start: string, end: string) => void;
 }) {
   const t = dictionary(locale);
   const id = useId();
@@ -22,8 +22,9 @@ export function RehearsalTimes({
   const [from, to] = times.map(clockTime);
   const orderError = from && to && to <= from;
   function change(index: number, value: string) {
-    setTimes((previous) => previous.map((time, i) => (i === index ? value : time)));
-    onChange?.();
+    const next = times.map((time, i) => (i === index ? value : time));
+    setTimes(next);
+    onChange?.(clockTime(next[0]), clockTime(next[1]));
   }
   return (
     <div className="rehearsal-times">

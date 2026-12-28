@@ -18,7 +18,14 @@ import { CopyLink } from './copy-link';
 
 export type RequestVenue = Pick<
   Ensemble,
-  'id' | 'venue' | 'name' | 'rehearsal_days' | 'rehearsal_start' | 'rehearsal_end'
+  | 'id'
+  | 'venue'
+  | 'name'
+  | 'rehearsal_days'
+  | 'rehearsal_interval'
+  | 'rehearsal_from'
+  | 'rehearsal_start'
+  | 'rehearsal_end'
 >;
 export function QuickRequest({
   locale,

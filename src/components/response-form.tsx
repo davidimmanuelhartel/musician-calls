@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Check, X, HelpCircle } from 'lucide-react';
+import { CalendarPlus, Check, X, HelpCircle } from 'lucide-react';
 import { dictionary, type Locale, type Dictionary } from '@/lib/i18n';
 import type { Answer } from '@/lib/domain';
 import { submitResponse } from '@/app/actions';
@@ -116,6 +116,16 @@ export function ResponseForm({
             </p>
           )}
         </>
+      )}
+      {(open || confirmed) && answer !== 'unavailable' && (
+        <a
+          className="calendar-link"
+          href={`/${locale}/calls/${callId}/tutti.ics?invite=${inviteToken}`}
+          download="tutti.ics"
+        >
+          <CalendarPlus size={18} aria-hidden="true" />
+          {t.addCalendar}
+        </a>
       )}
     </aside>
   );

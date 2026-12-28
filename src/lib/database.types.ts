@@ -331,6 +331,8 @@ export type Database = {
           id: string
           name: string
           owner_id: string
+          rehearsal_interval: number
+          rehearsal_from: string | null
           rehearsal_days: number[]
           rehearsal_start: string | null
           rehearsal_end: string | null
@@ -348,6 +350,8 @@ export type Database = {
           id?: string
           name: string
           owner_id: string
+          rehearsal_interval?: number
+          rehearsal_from?: string | null
           rehearsal_days?: number[]
           rehearsal_start?: string | null
           rehearsal_end?: string | null
@@ -365,6 +369,8 @@ export type Database = {
           id?: string
           name?: string
           owner_id?: string
+          rehearsal_interval?: number
+          rehearsal_from?: string | null
           rehearsal_days?: number[]
           rehearsal_start?: string | null
           rehearsal_end?: string | null
@@ -528,7 +534,7 @@ export type Database = {
         Returns: undefined
       }
       set_rehearsal: {
-        Args: { ensemble: string; days: number[]; starts: string | null; ends: string | null }
+        Args: { ensemble: string; days: number[]; weeks?: number; first_date?: string | null; starts: string | null; ends: string | null }
         Returns: undefined
       }
       save_ensemble: {

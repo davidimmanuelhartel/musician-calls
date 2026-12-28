@@ -35,7 +35,9 @@ export async function myEnsembles() {
   // RLS returns only workspaces to which the signed-in user belongs.
   const { data, error } = await db
     .from('ensembles')
-    .select('id,name,owner_id,venue,rehearsal_days,rehearsal_start,rehearsal_end')
+    .select(
+      'id,name,owner_id,venue,rehearsal_interval,rehearsal_from,rehearsal_days,rehearsal_start,rehearsal_end',
+    )
     .order('name');
   if (error) throw error;
   return data;

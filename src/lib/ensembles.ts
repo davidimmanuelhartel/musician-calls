@@ -6,10 +6,19 @@ export type Ensemble = Database['public']['Tables']['ensembles']['Row'];
 const optionalTime = z.union([z.iso.time({ precision: -1 }), z.literal('')]).default('');
 export const rehearsalSchema = z
   .object({
+    rehearsal_interval: z.number().int().min(1).max(3).default(1),
+    rehearsal_from: z.iso.date().nullable().default(null),
     rehearsal_days: z.array(z.number().int().min(1).max(7)).max(7).default([]),
     rehearsal_start: optionalTime,
     rehearsal_end: optionalTime,
   })
+  .refine(
+    ({ rehearsal_interval, rehearsal_from, rehearsal_days }) =>
+      rehearsal_interval === 1
+        ? rehearsal_from === null
+        : !!rehearsal_from && rehearsal_days.length > 0,
+    { path: ['rehearsal_from'] },
+  )
   .refine(
     ({ rehearsal_days: days, rehearsal_start: start, rehearsal_end: end }) =>
       (!start && !end && !days.length) || (!!start && start < end),

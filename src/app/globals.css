@@ -1888,3 +1888,43 @@ body:has(.request-sheet[open]) {
   color: #a82602;
   font-size: 14px;
 }
+.rehearsal-cycle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0;
+}
+.rehearsal-cycle label {
+  flex: 1 1 132px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+.rehearsal-cycle :is(select, input) {
+  display: block;
+  min-width: 0;
+  padding: 9px 6px;
+  margin-top: 4px;
+}
+.cycle-preview {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--cream);
+  font-size: 14px;
+}
+.cycle-preview div {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.calendar-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

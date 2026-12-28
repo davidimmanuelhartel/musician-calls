@@ -146,6 +146,10 @@ export function invitationEmail(
   const ensemble = clean(call.ensemble_name);
   const when = dateLabel(call.call_at, locale);
   const link = new URL('/' + locale + '/calls/' + call.id + '?invite=' + call.token, origin).href;
+  const calendar = new URL(
+    '/' + locale + '/calls/' + call.id + '/tutti.ics?invite=' + call.token,
+    origin,
+  ).href;
   const subject = [headline, ensemble, part, when].join(' · ');
   const text = [
     headline,
@@ -161,6 +165,9 @@ export function invitationEmail(
     hint,
     action,
     link,
+    '',
+    dictionary(locale).addCalendar,
+    calendar,
   ].join('\n');
   return {
     subject,
@@ -175,6 +182,7 @@ export function invitationEmail(
       location,
       action,
       link,
+      calendar,
     }),
   };
 }
@@ -191,6 +199,7 @@ function ticketHtml(
     hint,
     action,
     link,
+    calendar,
     location,
   }: {
     headline: string;
@@ -201,6 +210,7 @@ function ticketHtml(
     hint: string;
     action?: string;
     link?: string;
+    calendar?: string;
     location?: string[];
   },
 ) {
@@ -261,5 +271,6 @@ ${
 </tr></table>`
     : ''
 }
+${calendar ? `<p style="text-align:center;margin:16px 0 0"><a style="color:#333;font-size:15px" href="${escapeHtml(calendar)}">${dictionary(locale).addCalendar}</a></p>` : ''}
 </td></tr></table></td></tr></table></body></html>`;
 }

@@ -77,6 +77,8 @@ export async function saveRehearsal(id: string, input: unknown) {
   const db = await supabaseServer();
   const { error } = await db.rpc('set_rehearsal', {
     ensemble: id,
+    weeks: parsed.data.rehearsal_interval,
+    first_date: parsed.data.rehearsal_from,
     days: parsed.data.rehearsal_days,
     starts: parsed.data.rehearsal_start || null,
     ends: parsed.data.rehearsal_end || null,

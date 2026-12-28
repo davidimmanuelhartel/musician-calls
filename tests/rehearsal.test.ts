@@ -65,3 +65,48 @@ test('skip missing and ambiguous local hours across Sunday clock changes', () =>
   assert.equal(upcomingRehearsals(sunday, Date.parse('2026-03-28T10:00Z')).dates[0], '2026-04-05');
   assert.equal(upcomingRehearsals(sunday, Date.parse('2026-10-24T10:00Z')).dates[0], '2026-11-01');
 });
+test('two-week cycles keep their starting week across a year boundary', () => {
+  const cycle = { ...schedule, rehearsal_interval: 2, rehearsal_from: '2026-12-31' };
+  assert.deepEqual(upcomingRehearsals(cycle, Date.parse('2026-12-01T10:00Z')).dates, [
+    '2026-12-31',
+    '2027-01-11',
+    '2027-01-14',
+  ]);
+  assert.deepEqual(upcomingRehearsals(cycle, Date.parse('2027-01-06T10:00Z')).dates, [
+    '2027-01-11',
+    '2027-01-14',
+    '2027-01-25',
+  ]);
+  assert.match(regularLabel(cycle, 'da'), /Hver 2. uge/);
+});
+test('three-week cycles keep Copenhagen wall time through DST and skip invalid slots', () => {
+  const cycle = {
+    ...schedule,
+    rehearsal_days: [7],
+    rehearsal_interval: 3,
+    rehearsal_from: '2026-03-08',
+    rehearsal_start: '02:30',
+  };
+  assert.deepEqual(upcomingRehearsals(cycle, Date.parse('2026-03-08T10:00Z')).dates, [
+    '2026-04-19',
+    '2026-05-10',
+    '2026-05-31',
+  ]);
+});
+test('nonweekly schedules require a valid anchor and weekdays', () => {
+  const base = {
+    id: crypto.randomUUID(),
+    name: 'Test',
+    organizer_name: 'Owner',
+    venue: 'Hall',
+    ...schedule,
+    rehearsal_start: '18:30',
+    rehearsal_end: '21:00',
+    rehearsal_interval: 2,
+  };
+  assert.equal(ensembleSchema.safeParse(base).success, false);
+  const valid = { ...base, rehearsal_from: '2027-01-11' };
+  assert.ok(ensembleSchema.safeParse(valid).success);
+  assert.equal(ensembleSchema.safeParse({ ...valid, rehearsal_days: [] }).success, false);
+  assert.equal(ensembleSchema.safeParse({ ...valid, rehearsal_interval: 4 }).success, false);
+});
