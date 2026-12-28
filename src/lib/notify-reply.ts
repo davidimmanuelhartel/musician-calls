@@ -1,7 +1,7 @@
 import 'server-only';
 import { createHash, randomUUID } from 'node:crypto';
 import { supabaseAdmin } from './supabase/server';
-import { replyEmail } from './reply-email';
+import { confirmationEmail, replyEmail } from './reply-email';
 import type { Locale } from './i18n';
 import type { Answer } from './domain';
 
@@ -63,18 +63,18 @@ export async function notifyReply(
     )
       return;
     const message = replyEmail(call, reply.data.name, availability, previous, locale, APP_URL);
-    await sendReplyEmail(RESEND_API_KEY, { ...message, from: TUTTI_EMAIL_FROM, to: [user.email] });
+    await sendEmail(RESEND_API_KEY, { ...message, from: TUTTI_EMAIL_FROM, to: [user.email] });
   } catch {
     // The guest's answer is already committed. Never log the token or personal data.
     console.error('Reply notification failed');
   }
 }
 
-async function sendReplyEmail(
+async function sendEmail(
   key: string,
   message: { from: string; to: string[]; subject: string; text: string; html: string },
+  id: string = randomUUID(),
 ) {
-  const id = randomUUID();
   for (let attempt = 0; attempt < 3; attempt++) {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -86,12 +86,75 @@ async function sendReplyEmail(
       body: JSON.stringify(message),
       signal: AbortSignal.timeout(4000),
     }).catch(() => null);
-    if (response?.ok) return;
+    if (response?.ok) return true;
     if (response && response.status < 500 && response.status !== 429) {
-      console.error('Reply email rejected', response.status);
-      return;
+      console.error('Tutti email rejected', response.status);
+      return false;
     }
     if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
   }
   throw new Error('delivery unavailable');
+}
+
+export function canEmailPlayer(email: string | null) {
+  const { RESEND_API_KEY, TUTTI_EMAIL_FROM, TUTTI_TEST_RECIPIENT } = process.env;
+  return !!(
+    email &&
+    RESEND_API_KEY &&
+    TUTTI_EMAIL_FROM &&
+    (!TUTTI_EMAIL_FROM.includes('@resend.dev') ||
+      email.toLowerCase() === TUTTI_TEST_RECIPIENT?.toLowerCase())
+  );
+}
+
+// Called only after select_musician has atomically filled the position.
+export async function notifySelection(callId: string, responseId: string, locale: Locale) {
+  try {
+    const { RESEND_API_KEY, TUTTI_EMAIL_FROM } = process.env;
+    if (!RESEND_API_KEY || !TUTTI_EMAIL_FROM) return;
+    const db = supabaseAdmin();
+    const [request, reply] = await Promise.all([
+      db
+        .from('calls')
+        .select('id,ensemble_id,ensemble_name,position,instrument,call_at,end_at,venue,address')
+        .eq('id', callId)
+        .eq('status', 'filled')
+        .single(),
+      db
+        .from('responses')
+        .select('email,substitute_id,confirmation_sent_at')
+        .eq('id', responseId)
+        .eq('call_id', callId)
+        .eq('selected', true)
+        .single(),
+    ]);
+    if (request.error || reply.error) throw new Error('selection lookup');
+    const r = reply.data;
+    if (!r.email || !r.substitute_id || r.confirmation_sent_at) return;
+    if (!canEmailPlayer(r.email)) return;
+    const contact = await db
+      .from('ensemble_substitutes')
+      .select('email')
+      .eq('id', r.substitute_id)
+      .eq('ensemble_id', request.data.ensemble_id)
+      .maybeSingle();
+    if (contact.error) throw new Error('contact lookup');
+    if (contact.data?.email !== r.email) return;
+    const sent = await sendEmail(
+      RESEND_API_KEY,
+      { ...confirmationEmail(request.data, locale), from: TUTTI_EMAIL_FROM, to: [r.email] },
+      'confirmation/' + responseId,
+    );
+    if (sent) {
+      const { error } = await db
+        .from('responses')
+        .update({ confirmation_sent_at: new Date().toISOString() })
+        .eq('id', responseId)
+        .eq('call_id', callId)
+        .eq('selected', true);
+      if (error) throw new Error('receipt');
+    }
+  } catch {
+    console.error('Could not verify confirmation email');
+  }
 }

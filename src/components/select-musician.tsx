@@ -8,11 +8,13 @@ export function SelectMusician({
   callId,
   responseId,
   name,
+  automatic,
 }: {
   locale: Locale;
   callId: string;
   responseId: string;
   name: string;
+  automatic: boolean;
 }) {
   const t = dictionary(locale);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -33,7 +35,7 @@ export function SelectMusician({
       <dialog ref={dialog} aria-labelledby={`select-${responseId}`}>
         <h2 id={`select-${responseId}`}>{t.confirmTitle}</h2>
         <strong>{name}</strong>
-        <p>{t.confirmText}</p>
+        <p>{automatic ? t.confirmText : t.confirmManual}</p>
         {error && (
           <div className="alert" role="alert">
             {t[error as keyof Dictionary] || t.genericError}
@@ -54,7 +56,7 @@ export function SelectMusician({
               setBusy(true);
               setError('');
               try {
-                const result = await selectMusician(callId, responseId);
+                const result = await selectMusician(callId, responseId, locale);
                 if (result.error) setError(result.error);
                 else {
                   dialog.current?.close();

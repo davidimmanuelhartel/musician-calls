@@ -5,7 +5,7 @@ The POC is hosted at https://musician-calls.vercel.app.
 - Vercel project: https://vercel.com/davidimmanuelhartels-projects/musician-calls
 - Supabase project: https://supabase.com/dashboard/project/etwqitrdbmnkumqyvntg (personal organization, Stockholm / eu-north-1).
 - GitHub `main` is connected to Vercel for automatic deployment.
-- Database migrations through `20261228211805_invitation_replies.sql` are applied. Production credentials are configured in Vercel; local development continues using the separate Docker database.
+- Database migrations through `20261228215247_confirmation_receipt.sql` are applied. Production credentials are configured in Vercel; local development continues using the separate Docker database.
 - Hosted Auth callbacks are configured for the production origin. Custom SMTP is still required for sign-in emails to users outside the Supabase project team. The free default sender also rejects custom email templates, so hosted emails retain Supabase defaults until SMTP is configured. The callback supports both standard PKCE links and custom token-hash links.
 
 The following steps document setup for another environment:
@@ -52,3 +52,6 @@ Owners can set regular weekdays and a shared local time range when creating the 
 Set server-only `RESEND_API_KEY` (sending permission) and `TUTTI_EMAIL_FROM` (e.g. `Tutti <replies@your-verified-domain.example>`) in Vercel Production and redeploy. Verify the sender domain in Resend first. The Resend test sender only delivers to the account owner. Set `APP_URL` to the canonical app origin. This is separate from Supabase sign-in email.
 
 A saved reply or correction schedules an email in the language of the reply page to the original requester's current confirmed account email, provided they are still a member. The link opens the authenticated request. No guest token is included. Missing configuration disables delivery. Check Vercel logs for reply notification errors and Resend for delivery status. Transient errors are retried twice with one idempotency key. There is no persistent queue or backfill.
+
+## Selection confirmations
+On successful selection, Tutti emails the selected player's saved address if it still matches the directory. Resend acceptance is recorded in responses.confirmation_sent_at. This does not track delivery or opens. For the resend.dev test sender, set TUTTI_TEST_RECIPIENT to the account owner's email. Other addresses get a manual draft on the dashboard. For general delivery configure TUTTI_EMAIL_FROM on a verified domain and redeploy. The test recipient setting is ignored for verified senders.

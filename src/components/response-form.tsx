@@ -11,12 +11,14 @@ export function ResponseForm({
   inviteToken,
   open,
   initialAnswer,
+  confirmed,
 }: {
   locale: Locale;
   callId: string;
   inviteToken: string;
   open: boolean;
   initialAnswer: Answer | null;
+  confirmed: boolean;
 }) {
   const t = dictionary(locale);
   const [answer, setAnswer] = useState(initialAnswer);
@@ -60,7 +62,15 @@ export function ResponseForm({
             <h3>
               {t.yourReply} · {options[answer].label}
             </h3>
-            <p>{!open ? t.closedText : answer === 'available' ? t.yesSaved : t.replySaved}</p>
+            <p>
+              {confirmed
+                ? t.placeConfirmed
+                : !open
+                  ? t.closedText
+                  : answer === 'available'
+                    ? t.yesSaved
+                    : t.replySaved}
+            </p>
           </div>
           {open && (
             <button

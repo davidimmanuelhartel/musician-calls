@@ -1,3 +1,5 @@
+import { confirmationEmail } from '@/lib/reply-email';
+import { canEmailPlayer } from '@/lib/notify-reply';
 import { CallTicket } from '@/components/call-ticket';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
@@ -24,6 +26,14 @@ export default async function Manage({
   const substitutes = await getSubstitutes(call.ensemble_id, call.instrument);
   const status = callStatus(call);
   const sender = call.direct_recipient ? await requestSender(id) : undefined;
+  const selected = responses.find((r) => r.selected);
+  function matchingEmail(r: (typeof responses)[number]) {
+    return substitutes.some((s) => s.id === r.substitute_id && s.email === r.email)
+      ? r.email
+      : null;
+  }
+  const recipient = selected && !selected.confirmation_sent_at && matchingEmail(selected);
+  const draft = recipient && confirmationEmail({ ...call, end_at: call.end_at ?? null }, locale);
   const groups = [
     { key: 'selected', label: t.selected, rows: responses.filter((r) => r.selected) },
     {
@@ -57,7 +67,27 @@ export default async function Manage({
           </Link>
         </div>
         <div className="call-actions">
-          {status === 'filled' && <div className="alert success">{t.selectedText}</div>}
+          {status === 'filled' &&
+            selected &&
+            (selected.confirmation_sent_at ? (
+              <div role="status" className="alert success">
+                {t.confirmationSent}
+              </div>
+            ) : (
+              <div role="status" className="alert">
+                {t.confirmationManual}
+                {recipient && draft && (
+                  <div style={{ marginTop: 12 }}>
+                    <a
+                      className="button small"
+                      href={`mailto:${encodeURIComponent(recipient).replace('%40', '@')}?subject=${encodeURIComponent(draft.subject)}&body=${encodeURIComponent(draft.text)}`}
+                    >
+                      {t.openDraft}
+                    </a>
+                  </div>
+                )}
+              </div>
+            ))}
           {status === 'open' && (!call.direct_recipient || !responses.length) && (
             <InviteSubstitutes
               locale={locale}
@@ -110,7 +140,13 @@ export default async function Manage({
                   </div>
                   {r.message && <blockquote>{r.message}</blockquote>}
                   {status === 'open' && r.availability === 'available' && r.substitute_id && (
-                    <SelectMusician locale={locale} callId={id} responseId={r.id} name={r.name} />
+                    <SelectMusician
+                      locale={locale}
+                      callId={id}
+                      responseId={r.id}
+                      name={r.name}
+                      automatic={canEmailPlayer(matchingEmail(r))}
+                    />
                   )}
                 </article>
               ))}

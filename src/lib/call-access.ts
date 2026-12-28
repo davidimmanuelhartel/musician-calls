@@ -30,7 +30,7 @@ export async function callAccess(id: string, token?: string) {
       .maybeSingle(),
     db
       .from('responses')
-      .select('availability')
+      .select('availability,selected')
       .eq('call_id', id)
       .eq('substitute_id', invitation.substitute_id)
       .maybeSingle(),
@@ -47,6 +47,7 @@ export async function callAccess(id: string, token?: string) {
   return {
     call: call as Call,
     member: false,
+    confirmed: reply.data?.selected === true,
     answer: reply.data ? answerSchema.parse(reply.data.availability) : null,
   };
 }

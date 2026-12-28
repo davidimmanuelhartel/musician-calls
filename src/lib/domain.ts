@@ -81,6 +81,7 @@ export type MusicianResponse = {
   message: string | null;
   availability: Answer;
   selected: boolean;
+  confirmation_sent_at: string | null;
   created_at: string;
 };
 export function callStatus(call: Pick<Call, 'status' | 'event_at'>, now = Date.now()) {

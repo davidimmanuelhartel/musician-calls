@@ -97,6 +97,7 @@ export default async function Detail({
               open={status === 'open'}
               inviteToken={query.invite!}
               initialAnswer={answer}
+              confirmed={'confirmed' in access && !!access.confirmed}
             />
           )}
           {own && (

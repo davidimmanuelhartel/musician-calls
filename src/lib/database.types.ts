@@ -416,6 +416,7 @@ export type Database = {
           message: string | null
           name: string
           phone: string | null
+          confirmation_sent_at: string | null
           selected: boolean
           substitute_id: string | null
         }
@@ -428,6 +429,7 @@ export type Database = {
           message?: string | null
           name: string
           phone?: string | null
+          confirmation_sent_at?: string | null
           selected?: boolean
           substitute_id?: string | null
         }
@@ -440,6 +442,7 @@ export type Database = {
           message?: string | null
           name?: string
           phone?: string | null
+          confirmation_sent_at?: string | null
           selected?: boolean
           substitute_id?: string | null
         }

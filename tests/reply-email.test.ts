@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { replyEmail } from '../src/lib/reply-email';
+import { confirmationEmail, replyEmail } from '../src/lib/reply-email';
 
 const call = {
   id: crypto.randomUUID(),
@@ -54,4 +54,21 @@ test('HTML reply escapes names and links only to the private dashboard', () => {
   assert.ok(mail.html.includes('href="https://example.org/en/dashboard/' + call.id + '"'));
   assert.match(mail.html, /16:30–19:00/);
   assert.match(mail.html, /can play/);
+});
+test('confirmed players get a self-contained ticket without a private dashboard link', () => {
+  for (const locale of ['en', 'da'] as const) {
+    const mail = confirmationEmail(
+      { ...call, venue: 'Hall & Stage', address: '<Street> 7' },
+      locale,
+    );
+    assert.ok(mail.subject.includes(locale === 'en' ? 'Confirmed' : 'Bekræftet'));
+    assert.ok(mail.html.includes('Hall &amp; Stage'));
+    assert.ok(mail.html.includes('&lt;Street&gt; 7'));
+    for (const body of [mail.html, mail.text]) {
+      assert.ok(body.includes(locale === 'da' ? '16.30–19.00' : '16:30–19:00'));
+      assert.match(body, /City Band/);
+      assert.match(body, /2nd Trombone/);
+      assert.doesNotMatch(body, /dashboard|invite=|href=/);
+    }
+  }
 });

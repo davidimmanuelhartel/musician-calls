@@ -1,7 +1,7 @@
 'use server';
 import { createHmac } from 'node:crypto';
 import { after } from 'next/server';
-import { notifyReply } from '@/lib/notify-reply';
+import { notifyReply, notifySelection } from '@/lib/notify-reply';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
@@ -117,13 +117,18 @@ export async function submitResponse(
   revalidatePath('/', 'layout');
   return { success: true };
 }
-export async function selectMusician(callId: string, responseId: string): Promise<ActionResult> {
+export async function selectMusician(
+  callId: string,
+  responseId: string,
+  locale: Locale,
+): Promise<ActionResult> {
   if (!z.uuid().safeParse(callId).success || !z.uuid().safeParse(responseId).success)
     return { error: 'required' };
   if (!(await currentUser())) return { error: 'authError' };
   const db = await supabaseServer();
   const { error } = await db.rpc('select_musician', { call_id: callId, response_id: responseId });
   if (error) return { error: 'selectFailed' };
+  await notifySelection(callId, responseId, isLocale(locale) ? locale : 'en');
   revalidatePath('/', 'layout');
   return { success: true };
 }
