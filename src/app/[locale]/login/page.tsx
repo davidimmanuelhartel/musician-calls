@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import { dictionary, isLocale } from '@/lib/i18n';
 import { safeNext } from '@/lib/domain';
 import { currentUser } from '@/lib/supabase/server';
-import { LoginForm } from '@/components/login-form';
+import { SignIn } from '@/components/sign-in';
 export default async function Login({
   params,
   searchParams,
@@ -20,12 +20,7 @@ export default async function Login({
     <div className="login">
       <p className="eyebrow">{t.privateEnsemble}</p>
       <h1>{t.loginTitle}</h1>
-      <p>{t.loginIntro}</p>
-      <LoginForm
-        locale={locale}
-        next={next}
-        initialError={p.error === 'linkError' ? 'linkError' : undefined}
-      />
+      <SignIn locale={locale} next={next} error={p.error} />
     </div>
   );
 }

@@ -33,3 +33,9 @@ The following steps document setup for another environment:
 ## Implementation references
 
 The implementation follows the [Next.js Proxy convention](https://nextjs.org/docs/app/getting-started/proxy), [Supabase server-side client guidance](https://supabase.com/docs/guides/auth/server-side/creating-a-client?framework=nextjs), [email template documentation](https://supabase.com/docs/guides/auth/auth-email-templates), and [Storage access-control guidance](https://supabase.com/docs/guides/storage/security/access-control). Exact installed package versions are in `package-lock.json`; use the checked-in Node version.
+
+## Google sign-in
+
+1. In [Google Auth Platform](https://console.cloud.google.com/auth/clients), configure Tutti for an External audience with basic identity scopes. Create a Web application client with the authorized redirect URI `https://etwqitrdbmnkumqyvntg.supabase.co/auth/v1/callback` for production.
+2. In [Supabase Auth providers](https://supabase.com/dashboard/project/etwqitrdbmnkumqyvntg/auth/providers), enable Google and save the client ID and secret. Keep the secret in Supabase. Allow the production app's `/auth/confirm` redirect with query parameters.
+3. Refresh a private invite in a signed-out browser. The Google button appears when Supabase reports Google enabled. Sign in, verify the original invitation reopens, then join explicitly. Google sign-in works independently of SMTP. Email links remain available subject to the sender restrictions above.

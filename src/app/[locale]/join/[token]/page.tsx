@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { dictionary, isLocale } from '@/lib/i18n';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
-import { LoginForm } from '@/components/login-form';
+import { SignIn } from '@/components/sign-in';
 import { JoinEnsemble } from '@/components/ensemble-access';
 export const metadata = {
   robots: { index: false, follow: false },
@@ -35,7 +35,7 @@ export default async function Join({
           profile={{ name: profile?.name || '', phone: profile?.phone || '' }}
         />
       ) : (
-        <LoginForm locale={locale} next={`/${locale}/join/${token}`} />
+        <SignIn joining locale={locale} next={`/${locale}/join/${token}`} />
       )}
     </div>
   );

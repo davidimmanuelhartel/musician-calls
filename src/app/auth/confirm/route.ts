@@ -17,8 +17,8 @@ export async function GET(request: NextRequest) {
   const next = safeNext(p.get('next'), locale);
   const url = new URL(result.error ? `/${locale}/login` : next, process.env.APP_URL || request.url);
   if (result.error) {
-    // A replacement email must still lead back to the original ensemble invitation.
-    url.searchParams.set('error', 'linkError');
+    // A sign-in retry must still lead back to the original ensemble invitation.
+    url.searchParams.set('error', p.get('provider') === 'google' ? 'googleError' : 'linkError');
     url.searchParams.set('next', next);
   }
   return NextResponse.redirect(url, {

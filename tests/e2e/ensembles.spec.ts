@@ -521,3 +521,16 @@ test('an expired sign-in retains the invitation and rejects external destination
     }
   }
 });
+
+test('canceling Google sign-in keeps the private invitation for retry', async ({ request }) => {
+  for (const locale of ['en', 'da']) {
+    const next = `/${locale}/join/${'b'.repeat(64)}`;
+    const query = new URLSearchParams({ locale, next, provider: 'google', error: 'access_denied' });
+    const response = await request.get(`/auth/confirm?${query}`, { maxRedirects: 0 });
+    expect(response.status()).toBe(307);
+    const location = new URL(response.headers().location);
+    expect(location.pathname).toBe(`/${locale}/login`);
+    expect(location.searchParams.get('error')).toBe('googleError');
+    expect(location.searchParams.get('next')).toBe(next);
+  }
+});

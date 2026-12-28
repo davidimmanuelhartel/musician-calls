@@ -1176,3 +1176,28 @@ input {
   border-radius: 50%;
   margin-right: 10px;
 }
+
+.login .google-signin {
+  background: white;
+  color: var(--ink);
+  border: 1px solid #747775;
+  margin-top: 22px;
+  font-weight: 550;
+}
+.login .google-signin:hover {
+  background: #f8f9fa;
+}
+.google-signin svg {
+  height: 20px;
+  width: 20px;
+}
+.email-signin summary {
+  margin-top: 20px;
+  text-align: center;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.email-signin summary::-webkit-details-marker {
+  display: none;
+}
