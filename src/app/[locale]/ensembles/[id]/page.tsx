@@ -72,9 +72,25 @@ export default async function EnsemblePage({
           </p>
           {!!rows.length && (
             <p>
-              {rows.filter((r) => r.availability === 'available').length}{' '}
-              {t.availableLabel.toLowerCase()} ·{' '}
-              {rows.filter((r) => r.availability === 'maybe').length} {t.maybeLabel.toLowerCase()}
+              <strong>
+                {(['available', 'maybe', 'unavailable'] as const)
+                  .map((choice) => {
+                    const count = rows.filter((r) => r.availability === choice).length;
+                    const label =
+                      choice === 'available'
+                        ? t.availableLabel
+                        : choice === 'maybe'
+                          ? t.maybeLabel
+                          : t.declinedLabel;
+                    return count
+                      ? call.direct_recipient
+                        ? label
+                        : `${count} ${label.toLowerCase()}`
+                      : null;
+                  })
+                  .filter(Boolean)
+                  .join(' · ')}
+              </strong>
             </p>
           )}
         </div>

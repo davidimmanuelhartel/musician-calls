@@ -31,7 +31,7 @@ export default async function Detail({
   const query = await searchParams;
   const access = await callAccess(id, query.invite);
   if (!access) notFound();
-  const { call, member: own, recipient } = access;
+  const { call, member: own, answer } = access;
   const attachments = await privateAttachments(id, locale, own ? undefined : query.invite);
   const substitutes = own ? await getSubstitutes(call.ensemble_id, call.instrument) : [];
   const t = dictionary(locale);
@@ -58,7 +58,7 @@ export default async function Detail({
           </div>
         </div>
       )}
-      <div className="detail-layout">
+      <div className={own ? 'detail-layout' : 'detail-layout guest-invite'}>
         <CallTicket call={call} locale={locale} />
         <div className="call-actions">
           {sender && !own && (
@@ -96,7 +96,7 @@ export default async function Detail({
               callId={id}
               open={status === 'open'}
               inviteToken={query.invite!}
-              recipient={recipient!}
+              initialAnswer={answer}
             />
           )}
           {own && (
@@ -107,7 +107,7 @@ export default async function Detail({
           )}
         </div>
         <section className="call-info">
-          <h2>{t.callDetails}</h2>
+          <h2>{call.direct_recipient ? t.privateRequest : t.callDetails}</h2>
           <p>{instrumentName(call.instrument, locale)}</p>
           <div className="facts">
             <div className="fact">

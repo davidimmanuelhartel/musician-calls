@@ -1,144 +1,110 @@
 'use client';
 import { useState } from 'react';
-import { Check, ArrowRight } from 'lucide-react';
-import { dictionary, type Dictionary, type Locale } from '@/lib/i18n';
+import { Check, X, HelpCircle } from 'lucide-react';
+import { dictionary, type Locale, type Dictionary } from '@/lib/i18n';
+import type { Answer } from '@/lib/domain';
 import { submitResponse } from '@/app/actions';
+
 export function ResponseForm({
   locale,
   callId,
-  open,
   inviteToken,
-  recipient,
+  open,
+  initialAnswer,
 }: {
   locale: Locale;
   callId: string;
-  open: boolean;
   inviteToken: string;
-  recipient: { name: string; email: string; phone: string };
+  open: boolean;
+  initialAnswer: Answer | null;
 }) {
   const t = dictionary(locale);
-  const [choice, setChoice] = useState<'available' | 'maybe' | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [answer, setAnswer] = useState(initialAnswer);
+  const [editing, setEditing] = useState(false);
+  const [pending, setPending] = useState<Answer | null>(null);
   const [error, setError] = useState('');
-  const [done, setDone] = useState(false);
+  const options = {
+    available: { label: t.yesReply, Icon: Check },
+    unavailable: { label: t.noReply, Icon: X },
+    maybe: { label: t.maybe, Icon: HelpCircle },
+  };
+  async function reply(choice: Answer) {
+    if (pending || !open) return;
+    setError('');
+    if (choice === answer) {
+      setEditing(false);
+      return;
+    }
+    setPending(choice);
+    try {
+      const result = await submitResponse(
+        { call_id: callId, availability: choice, ...(answer ? { previous: answer } : {}) },
+        inviteToken,
+      );
+      if (result.success) {
+        setAnswer(choice);
+        setEditing(false);
+      } else setError(t[result.error as keyof Dictionary] || t.genericError);
+    } catch {
+      setError(t.genericError);
+    } finally {
+      setPending(null);
+    }
+  }
   return (
     <aside className="respond-box">
-      {done ? (
-        <div role="status">
-          <Check />
-          <h3>{t.thanks}</h3>
-          <p>{t.thanksText}</p>
-        </div>
+      {answer && (!editing || !open) ? (
+        <>
+          <div role="status">
+            <h3>
+              {t.yourReply} · {options[answer].label}
+            </h3>
+            <p>{!open ? t.closedText : answer === 'available' ? t.yesSaved : t.replySaved}</p>
+          </div>
+          {open && (
+            <button
+              type="button"
+              className="button secondary small"
+              onClick={() => {
+                setEditing(true);
+                setError('');
+              }}
+            >
+              {t.editReply}
+            </button>
+          )}
+        </>
       ) : !open ? (
-        <>
-          <Check />
-          <h3>{t.closedText}</h3>
-        </>
-      ) : !choice ? (
-        <>
-          <h3>{t.respondTitle}</h3>
-          <p>{t.respondIntro}</p>
-          <button className="button" onClick={() => setChoice('available')}>
-            {t.available}
-            <ArrowRight />
-          </button>
-          <button className="button secondary" onClick={() => setChoice('maybe')}>
-            {t.maybe}
-          </button>
-          <p className="hint">{t.noAccount}</p>
-        </>
+        <h3>{t.closedText}</h3>
       ) : (
-        <form
-          className="respond-form"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const values = Object.fromEntries(new FormData(e.currentTarget));
-            setBusy(true);
-            setError('');
-            try {
-              const result = await submitResponse(
-                {
-                  ...values,
-                  call_id: callId,
-                  availability: choice,
-                },
-                inviteToken,
-              );
-              if (result.error) setError(result.error);
-              else setDone(true);
-            } catch {
-              setError('genericError');
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
+        <>
           <h3>{t.respondTitle}</h3>
-          <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0 }}>
-            <legend className="sr-only">{t.chooseAvailability}</legend>
-            <div className="choice-row">
-              {(['available', 'maybe'] as const).map((c) => (
-                <label key={c}>
-                  <input
-                    type="radio"
-                    checked={choice === c}
-                    name="choice"
-                    onChange={() => setChoice(c)}
-                  />
-                  {c === 'available' ? t.availableLabel : t.maybeLabel}
-                </label>
-              ))}
-            </div>
-            <label className="field">
-              {t.name} *
-              <input
-                name="name"
-                autoComplete="name"
-                required
-                maxLength={100}
-                readOnly
-                value={recipient.name}
-              />
-            </label>
-            <label className="field">
-              {t.email} *
-              <input
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                maxLength={254}
-                defaultValue={recipient.email}
-                readOnly={!!recipient.email}
-              />
-            </label>
-            <label className="field">
-              <span className="field-label">
-                {t.message} <small>{t.optional}</small>
-              </span>
-              <textarea name="message" maxLength={2000} />
-            </label>
-            <div className="honeypot" aria-hidden="true">
-              <label>
-                Website
-                <input name="website" tabIndex={-1} autoComplete="off" />
-              </label>
-            </div>
-            <p className="hint">{t.privacy}</p>
-            {error && (
-              <div className="alert" role="alert">
-                {t[error as keyof Dictionary] || t.genericError}
-              </div>
-            )}
-            <button className="button" disabled={busy}>
-              {busy ? t.sending : t.send}
-              <ArrowRight />
-            </button>
-            <button className="button secondary" type="button" onClick={() => setChoice(null)}>
-              {t.cancel}
-            </button>
-          </fieldset>
-        </form>
+          <div className="reply-choices" aria-busy={!!pending}>
+            {(Object.keys(options) as Answer[]).map((choice) => {
+              const { label, Icon } = options[choice];
+              return (
+                <button
+                  key={choice}
+                  type="button"
+                  disabled={!!pending}
+                  className={choice === 'available' ? 'button' : 'button secondary'}
+                  onClick={() => reply(choice)}
+                >
+                  <Icon aria-hidden="true" />
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="hint" role="status">
+            {pending ? t.sending : t.replyHint}
+          </p>
+          {error && (
+            <p role="alert" className="alert">
+              {error}
+            </p>
+          )}
+        </>
       )}
     </aside>
   );

@@ -163,28 +163,35 @@ test('mobile: bilingual draft, PDF, verified publish, anonymous response, select
   const pdfResult = await mp.request.get(pdfUrl);
   expect(pdfResult.status()).toBe(200);
   expect((await pdfResult.body()).subarray(0, 5).toString()).toBe('%PDF-');
-  await mp.getByRole('button', { name: 'Jeg kan spille', exact: true }).click();
-  await expect(mp.getByLabel('Dit navn')).toHaveValue('David Musician');
-  await mp.getByLabel('E-mail').fill(`musician-${suffix}@example.com`);
-  await mp.getByLabel('Besked').fill('I can arrive at 16:15.');
-  await mp.getByRole('button', { name: 'Send svar', exact: true }).click();
-  await expect(mp.getByText('Tak, fordi du vil spille med.')).toBeVisible();
+  await expect(mp.locator('.respond-box input, .respond-box textarea')).toHaveCount(0);
+  await mp.getByRole('button', { name: 'Nej', exact: true }).click();
+  const reply = mp.locator('.respond-box [role=status]');
+  await expect(reply).toContainText('Dit svar · Nej');
+  await page.goto(`/en/dashboard/${callId}`);
+  await expect(page.getByText('Unavailable', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Select musician' })).toHaveCount(0);
+  await mp.reload();
+  await expect(reply).toContainText('Dit svar · Nej');
+  for (const choice of ['Måske', 'Ja']) {
+    await mp.getByRole('button', { name: 'Ret svar' }).click();
+    await mp.getByRole('button', { name: choice, exact: true }).click();
+    await expect(reply).toContainText('Dit svar · ' + choice);
+  }
   const stale = await musician.newPage();
   await stale.goto(invitationUrl);
-  await stale.getByRole('button', { name: 'Jeg kan spille', exact: true }).click();
-  await stale.getByLabel('E-mail').fill(`late-${suffix}@example.com`);
+  await stale.getByRole('button', { name: 'Ret svar' }).click();
   await page.goto(`/en/dashboard/${callId}`);
   await expect(page.getByRole('heading', { name: 'David Musician', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Select musician', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm selection', exact: true }).click();
   await expect(page.getByText('Position filled', { exact: true })).toBeVisible();
-  await stale.getByRole('button', { name: 'Send svar', exact: true }).click();
+  await stale.getByRole('button', { name: 'Nej', exact: true }).click();
   await expect(stale.locator('main [role="alert"]')).toContainText(
     'Dette opslag modtager ikke længere svar.',
   );
   await mp.reload();
   await expect(mp.getByText('Pladsen er besat', { exact: true })).toBeVisible();
-  await expect(mp.getByRole('button', { name: 'Jeg kan spille', exact: true })).toHaveCount(0);
+  await expect(mp.getByRole('button', { name: 'Ja', exact: true })).toHaveCount(0);
   await mp.goto(`${process.env.APP_URL}/en`);
   await expect(mp.getByText(`Test Orchestra ${suffix}`, { exact: true })).toHaveCount(0);
   await page.screenshot({ path: 'test-results/dashboard-mobile.png', fullPage: true });

@@ -31,17 +31,12 @@ export const callSchema = z
     )
       ctx.addIssue({ code: 'custom', path: ['compensation_amount'], message: 'Invalid amount' });
   });
-export const responseSchema = z.object({
+export const answerSchema = z.enum(['available', 'unavailable', 'maybe']);
+export type Answer = z.infer<typeof answerSchema>;
+export const responseSchema = z.strictObject({
   call_id: z.uuid(),
-  name: z.string().trim().min(1).max(100),
-  email: z
-    .email()
-    .max(254)
-    .transform((v) => v.toLowerCase()),
-  phone: optionalText(40),
-  message: optionalText(2000),
-  availability: z.enum(['available', 'maybe']),
-  website: z.string().max(0).default(''),
+  availability: answerSchema,
+  previous: answerSchema.optional(),
 });
 export type CallInput = z.infer<typeof callSchema>;
 export type Call = {
@@ -81,10 +76,10 @@ export type MusicianResponse = {
   id: string;
   call_id: string;
   name: string;
-  email: string;
+  email: string | null;
   phone: string | null;
   message: string | null;
-  availability: 'available' | 'maybe';
+  availability: Answer;
   selected: boolean;
   created_at: string;
 };

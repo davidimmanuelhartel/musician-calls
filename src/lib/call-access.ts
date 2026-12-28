@@ -2,14 +2,14 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { currentUser, supabaseAdmin, supabaseServer } from './supabase/server';
-import type { Call } from './domain';
+import { answerSchema, type Call } from './domain';
 export async function callAccess(id: string, token?: string) {
   if (!z.uuid().safeParse(id).success) return null;
   const user = token ? null : await currentUser();
   if (user) {
     const db = await supabaseServer();
     const { data } = await db.from('calls').select('*').eq('id', id).maybeSingle();
-    if (data) return { call: data as Call, member: true, recipient: null };
+    if (data) return { call: data as Call, member: true, answer: null };
   }
   if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
   const db = supabaseAdmin();
@@ -21,10 +21,21 @@ export async function callAccess(id: string, token?: string) {
     .gt('expires_at', new Date().toISOString())
     .maybeSingle();
   if (!invitation) return null;
-  const [{ data: call }, { data: substitute }] = await Promise.all([
+  const [{ data: call }, { data: substitute }, reply] = await Promise.all([
     db.from('calls').select('*').eq('id', id).maybeSingle(),
-    db.from('ensemble_substitutes').select('*').eq('id', invitation.substitute_id).maybeSingle(),
+    db
+      .from('ensemble_substitutes')
+      .select('id,ensemble_id,instrument')
+      .eq('id', invitation.substitute_id)
+      .maybeSingle(),
+    db
+      .from('responses')
+      .select('availability')
+      .eq('call_id', id)
+      .eq('substitute_id', invitation.substitute_id)
+      .maybeSingle(),
   ]);
+  if (reply.error) throw reply.error;
   if (
     !call ||
     !substitute ||
@@ -36,7 +47,7 @@ export async function callAccess(id: string, token?: string) {
   return {
     call: call as Call,
     member: false,
-    recipient: { name: substitute.name, email: substitute.email || '', phone: substitute.phone },
+    answer: reply.data ? answerSchema.parse(reply.data.availability) : null,
   };
 }
 export async function privateAttachments(callId: string, locale: string, token?: string) {

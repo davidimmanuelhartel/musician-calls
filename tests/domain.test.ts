@@ -60,16 +60,24 @@ test('auth return paths cannot redirect externally or outside the active languag
   assert.equal(safeNext(`/en/calls/new?ensemble=${id}&next=//evil.example`, 'en'), '/en/ensembles');
   assert.equal(safeNext('/en/calls/new?next=https://evil.example', 'en'), '/en/ensembles');
 });
-test('response validation normalizes email and catches bots and blank names', () => {
-  const v = {
-    call_id: crypto.randomUUID(),
-    name: 'Musician',
-    email: 'TEST@example.com',
-    availability: 'available',
-  };
-  assert.equal(responseSchema.parse(v).email, 'test@example.com');
-  assert.equal(responseSchema.safeParse({ ...v, website: 'bot' }).success, false);
-  assert.equal(responseSchema.safeParse({ ...v, name: '  ' }).success, false);
+test('invitation replies accept only the answer and optional previous answer', () => {
+  const call_id = crypto.randomUUID();
+  for (const availability of ['available', 'unavailable', 'maybe']) {
+    const reply = { call_id, availability };
+    assert.deepEqual(responseSchema.parse(reply), reply);
+    responseSchema.parse({ ...reply, previous: 'maybe' });
+    for (const invalid of [
+      { name: 'Other' },
+      { email: 'fake@example.com' },
+      { phone: '12345' },
+      { website: 'bot' },
+      { previous: 'invalid' },
+      { availability: 'invalid' },
+      { call_id: 'invalid' },
+    ]) {
+      assert.equal(responseSchema.safeParse({ ...reply, ...invalid }).success, false);
+    }
+  }
 });
 test('every English message has Danish copy, with localized compensation', () => {
   assert.deepEqual(Object.keys(en).sort(), Object.keys(da).sort());

@@ -411,7 +411,7 @@ export type Database = {
           availability: string
           call_id: string
           created_at: string
-          email: string
+          email: string | null
           id: string
           message: string | null
           name: string
@@ -423,7 +423,7 @@ export type Database = {
           availability: string
           call_id: string
           created_at?: string
-          email: string
+          email?: string | null
           id?: string
           message?: string | null
           name: string
@@ -435,7 +435,7 @@ export type Database = {
           availability?: string
           call_id?: string
           created_at?: string
-          email?: string
+          email?: string | null
           id?: string
           message?: string | null
           name?: string

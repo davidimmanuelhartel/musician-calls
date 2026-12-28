@@ -36,6 +36,11 @@ export default async function Manage({
       label: t.maybeLabel,
       rows: responses.filter((r) => !r.selected && r.availability === 'maybe'),
     },
+    {
+      key: 'unavailable',
+      label: t.declinedLabel,
+      rows: responses.filter((r) => !r.selected && r.availability === 'unavailable'),
+    },
   ];
   return (
     <div className="page">
@@ -53,7 +58,7 @@ export default async function Manage({
         </div>
         <div className="call-actions">
           {status === 'filled' && <div className="alert success">{t.selectedText}</div>}
-          {status === 'open' && (
+          {status === 'open' && (!call.direct_recipient || !responses.length) && (
             <InviteSubstitutes
               locale={locale}
               call={{
@@ -100,11 +105,11 @@ export default async function Manage({
                     <span className={`badge ${group.key}`}>{group.label}</span>
                   </div>
                   <div className="contact-links">
-                    <a href={`mailto:${r.email}`}>{r.email}</a>
+                    {r.email && <a href={`mailto:${r.email}`}>{r.email}</a>}
                     {r.phone && <a href={`tel:${r.phone.replace(/[^+\d]/g, '')}`}>{r.phone}</a>}
                   </div>
                   {r.message && <blockquote>{r.message}</blockquote>}
-                  {status === 'open' && r.substitute_id && (
+                  {status === 'open' && r.availability === 'available' && r.substitute_id && (
                     <SelectMusician locale={locale} callId={id} responseId={r.id} name={r.name} />
                   )}
                 </article>

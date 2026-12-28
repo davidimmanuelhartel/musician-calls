@@ -97,7 +97,7 @@ export async function submitResponse(input: unknown, inviteToken?: string): Prom
     return {
       error: error.message.includes('invalid_invitation')
         ? 'invalidInvitation'
-        : error.code === '23505'
+        : error.code === '23505' || error.message.includes('stale_response')
           ? 'duplicate'
           : error.message.includes('rate_limited')
             ? 'rateLimited'

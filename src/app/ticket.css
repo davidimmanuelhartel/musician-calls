@@ -251,3 +251,45 @@
     gap: 10px;
   }
 }
+
+.reply-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr;
+  gap: 8px;
+}
+.reply-choices .button {
+  padding: 14px 6px;
+  min-height: 52px;
+  gap: 6px;
+  margin: 0;
+}
+.respond-box .reply-choices + .hint {
+  margin: 12px 0 0;
+}
+.guest-invite .call-actions > .eyebrow {
+  margin-bottom: 12px;
+}
+@media (max-width: 760px) {
+  .detail-layout.guest-invite {
+    gap: 24px;
+  }
+  .guest-invite .ticket-face {
+    min-height: 56cqi;
+    padding-bottom: 5cqi;
+  }
+  .guest-invite .ticket-art {
+    width: 39%;
+  }
+  .guest-invite .record {
+    width: 39%;
+  }
+  .guest-invite .ticket h1:not(.split) {
+    margin-top: 27cqi;
+  }
+}
+@media (max-width: 360px) {
+  .reply-choices .button {
+    font-size: 14px;
+    gap: 4px;
+  }
+}

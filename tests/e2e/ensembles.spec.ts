@@ -146,8 +146,6 @@ test('private ensemble membership gates calls, responses, defaults, edits, and r
         payload: {
           call_id: callId,
           invite_token: invitation.data,
-          name: 'Musician',
-          email: `player-${crypto.randomUUID()}@example.com`,
           availability: 'available',
         },
         ip_hash: crypto.randomUUID(),
@@ -157,6 +155,7 @@ test('private ensemble membership gates calls, responses, defaults, edits, and r
   const response = (await owner.db.from('responses').select('*').eq('call_id', callId).single())
     .data!;
   expect(response.name).toBe('Musician');
+  expect(response.email).toBeNull();
   expect((await outsider.db.from('responses').select('*').eq('call_id', callId)).data).toEqual([]);
   expect(
     (await owner.db.rpc('select_musician', { call_id: callId, response_id: response.id })).error,
