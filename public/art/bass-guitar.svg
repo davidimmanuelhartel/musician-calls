@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360">
+ <g transform="rotate(44 180 180)" fill="#12110f">
+ <path d="M180 190c-65-5-40-85-62-74-26 14 15 74 1 101-26 48-38 107 52 111 91 5 96-64 70-102-20-30 20-55-1-68-8-5-9 34-60 32z" fill="#ff510b" stroke="#131211" stroke-width="9"/>
+ <path d="M168-18q43-22 25 14l-5 39 5 178h-26l5-178zM154 280h52v15h-52zM158 219h44v11h-44zM158 249h44v11h-44zM163-14h14v6h-14zm0 12h14v6h-14zm0 12h14v6h-14zm0 12h14v6h-14z"/>
+ <path d="M169 39h22m-22 19h22m-22 18h22m-22 17h22m-22 16h22m-22 15h22m-22 14h22m-22 13h22m-22 12h22m-22 11h22m-22 10h22m-22 9h22m-22 8h22" stroke="#ff510b" stroke-width="2"/>
+ <path d="M174 31l-4 257m8-257-1 257m5-257 1 257m3-257 4 257" stroke="#fff5df" stroke-width="2"/>
+ <circle cx="222" cy="266" r="6"/><circle cx="217" cy="286" r="6"/>
+ </g>
+</svg>

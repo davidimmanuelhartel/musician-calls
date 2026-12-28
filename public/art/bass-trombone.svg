@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 430">
+  <g transform="translate(250 215) rotate(-36) translate(-250 -204)" fill="#12110f">
+    <!-- Bell brace, fixed grip and sliding grip -->
+    <path d="M147 126h8v109h-8zM219 171h9v65h-9z"/>
+    <path d="M136 136h30l-11 13h-8zm75 90h26l-9-9h-9z"/>
+    <!-- The bell bow and return tube connect to the bottom slide tube. -->
+    <path d="M224 128H42a53 53 0 0 0 0 106h458a30 30 0 0 0 0-60H103" stroke="#11100f" stroke-width="14" fill="none"/>
+    <path d="M208 125H42a53 53 0 0 0-53 53M50 231h450q21 0 26-21M113 171h375" stroke="#fff4dd" stroke-width="3" fill="none"/>
+    <path d="M259 174h186m-186 60h186" stroke="#f55c19" stroke-width="6"/>
+    <path d="M250 163h12v22h-12zm0 60h12v22h-12zM46 116h9v24h-9zm0 106h9v24h-9zm106-62h12v26h-12zm0 62h12v24h-12z"/>
+    <path d="M77 157h9l4 4 11 8h22v10h-22l-11 8-4 4h-9zM26 128h10v106H26zM19 157h24v48H19z"/>
+    <path d="M478 233h7v11h25l12-12 4 5-13 13h-35z"/>
+    <g stroke="#11100f" stroke-width="9">
+      <path d="M92 126h-42a23 23 0 0 1 0-46h86a12 12 0 0 1 0 24H72m48 22h45a14 14 0 0 0 0-28h-9" fill="none"/>
+      <circle cx="87" cy="127" r="15" fill="#ff510b"/>
+      <circle cx="123" cy="127" r="15" fill="#ff510b"/>
+    </g>
+    <!-- Flare with a rolled rim -->
+    <path d="M163 120c125-2 176-20 206-76l3 168c-30-58-88-72-209-76z"/>
+    <path fill="#fff3db" d="M188 124q140-8 168-57-23 51-168 57"/>
+    <ellipse cx="371" cy="128" rx="33" ry="87" fill="#ff510b" stroke="#11100f" stroke-width="8"/>
+    <ellipse cx="365" cy="127" rx="21" ry="68"/>
+    <path d="M379 58q37 79-2 142 30-73 2-142" fill="#fff4dd"/>
+  </g>
+</svg>

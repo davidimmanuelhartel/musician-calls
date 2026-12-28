@@ -163,7 +163,7 @@ export default async function EnsemblePage({
                       {t.startFromList} →
                     </Link>
                   </div>
-                  <Image src="/art/trio.png" width={210} height={210} alt="" />
+                  <Image src="/art/drum.svg" width={210} height={210} alt="" />
                 </section>
               )}
               {!!past.length && (

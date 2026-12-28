@@ -17,9 +17,7 @@ export default async function Ensembles({ params }: { params: Promise<{ locale: 
     <div className="page">
       <div className="section-head">
         <div className="page-title" style={{ marginBottom: 0 }}>
-          <p className="eyebrow">TUTTI / {t.privateEnsemble}</p>
           <h1>{t.myEnsembles}</h1>
-          <p>{t.ensembleIntro}</p>
         </div>
         <div className="draft-actions">
           <Link className="text-link" href={`/${locale}/profile`}>

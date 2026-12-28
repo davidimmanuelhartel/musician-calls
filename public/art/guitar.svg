@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360">
+ <g transform="rotate(44 180 180)" fill="#12110f">
+ <path d="M180 144c-42-10-75 7-64 51 9 36-19 38-23 75-8 95 182 95 174 0-4-37-32-39-23-75 11-44-22-61-64-51" fill="#ff510b" stroke="#12110f" stroke-width="8"/>
+ <circle cx="180" cy="218" r="33" fill="#fff2df" stroke="#141311" stroke-width="4"/><circle cx="180" cy="218" r="27"/>
+ <path d="M166-1h28l-5 51 6 138h-30l6-138zM142 267h76v14h-76z"/>
+ <path d="M157 8h46m-46 14h46m-46 14h46" stroke="#161411" stroke-width="7"/>
+ <path d="M165 58h30m-30 20h30m-30 18h30m-30 16h30m-30 14h30m-30 14h30m-30 12h30m-30 11h30m-30 10h30" stroke="#ff510b" stroke-width="3"/>
+ <path d="M174 43l-6 233m8-233-3 233m6-233-1 233m3-233 1 233m2-233 3 233m-1-233 6 233" stroke="#fff7e2" stroke-width="1.7"/>
+ </g>
+</svg>

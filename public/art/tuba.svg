@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -4 375 414">
+ <g transform="rotate(13 170 200)" fill="#12110f">
+ <path d="M137 61q67 54 68 208c0 123-147 111-147 7V128H34v151c0 148 219 148 219 3 0-127 26-192 71-221z"/>
+ <ellipse cx="230" cy="60" rx="99" ry="28" fill="#ff5209" stroke="#131211" stroke-width="9"/>
+ <ellipse cx="230" cy="64" rx="82" ry="15"/>
+ <g fill="none" stroke="#131211" stroke-width="14">
+ <path d="M46 135q0-34 40-34h146v148q0 78-96 78c-69 0-55-41-55-114h87v53a20 20 0 0 1-40 0v-29h64v40q0 33-78 27c-20 0-10-49-10-130H1"/>
+ <path d="M42 281q8 94 118 88M233 289q0-104 23-150" stroke="#fff4dd" stroke-width="4"/>
+ </g>
+ <path d="M-1 159h8v29h-8z"/>
+ <defs><g id="valve"><path d="M-4 127H4v99H-4zM-12 119h24v9h-24zM-10 146h20v83h-20z"/><path d="M-4 150v74" stroke="#ff510b" stroke-width="4"/></g></defs>
+ <use href="#valve" x="92"/><use href="#valve" x="126"/><use href="#valve" x="160"/>
+ </g>
+</svg>

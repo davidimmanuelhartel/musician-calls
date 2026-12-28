@@ -18,7 +18,6 @@ export default async function Login({
   const t = dictionary(locale);
   return (
     <div className="login">
-      <p className="eyebrow">{t.privateEnsemble}</p>
       <h1>{t.loginTitle}</h1>
       <SignIn locale={locale} next={next} error={p.error} />
     </div>

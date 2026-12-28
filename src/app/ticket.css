@@ -34,9 +34,14 @@
 .ticket-art,
 .record {
   position: absolute;
-  width: 46%;
-  right: -1%;
-  top: -5cqi;
+  right: 3%;
+  top: 1cqi;
+}
+.ticket-art {
+  width: 45%;
+  height: 36cqi;
+  object-fit: contain;
+  transform: rotate(-6deg);
 }
 .record {
   aspect-ratio: 1;
@@ -279,6 +284,7 @@
   }
   .guest-invite .ticket-art {
     width: 39%;
+    height: 30cqi;
   }
   .guest-invite .record {
     width: 39%;

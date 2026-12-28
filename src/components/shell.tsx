@@ -18,15 +18,3 @@ export function Header({ locale }: { locale: Locale }) {
     </header>
   );
 }
-export function Footer({ locale }: { locale: Locale }) {
-  const t = dictionary(locale);
-  return (
-    <footer className="footer">
-      <p>
-        <span className="footer-brand">tutti.</span>
-        {t.footer}
-      </p>
-      <p>{t.footerNote}</p>
-    </footer>
-  );
-}

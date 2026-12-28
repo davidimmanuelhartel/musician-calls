@@ -66,7 +66,6 @@ export const en = {
   manageSubstitutes: 'Manage substitute list',
   inviteFailed:
     'Could not create an invitation. Check that the request is open and the musician is still on the list.',
-  privateCallsNote: 'Private to your ensemble and anyone with the personal link.',
   invalidInvitation:
     'This invitation is invalid or has expired. Contact the ensemble for a new link.',
 
@@ -94,8 +93,6 @@ export const en = {
 
   myEnsembles: 'My ensembles',
   newEnsemble: 'Create an ensemble',
-  ensembleIntro:
-    'One private home for your ensemble. Save the details once, then find substitutes together.',
   privateEnsemble: 'Private ensemble',
   sharedDefaults: 'Saved ensemble details',
   editEnsemble: 'Edit ensemble',
@@ -151,20 +148,12 @@ export const en = {
   saveChanges: 'Save changes',
 
   openCalls: 'Open calls',
-  findSub: 'Find a substitute',
+  findSub: 'Choose an ensemble',
   dashboard: 'Dashboard',
-  eyebrow: 'FOR THE LOVE OF PLAYING TOGETHER',
-  hero: 'The show goes on.',
-  headline: 'Find musicians when you need them.',
-  subheadline: 'Your ensemble’s substitute list, ready when you need cover.',
+  headline: 'Need a substitute?',
+  subheadline:
+    'Choose a player from your list and ask if they can make it. You’ll get their reply by email.',
   browse: 'Explore open calls',
-  how: 'A missing player. A simple solution.',
-  step1: 'Pick a musician',
-  step1text: 'Open your ensemble’s private substitute list.',
-  step2: 'Choose a date',
-  step2text: 'Your rehearsal time and venue are already filled in.',
-  step3: 'Ask them directly',
-  step3text: 'Share a personal reply link by email or text.',
   upcoming: 'UP NEXT',
   openIntro: 'A place for you to play.',
   openText: 'Someone’s next concert could use you. Find a call and let them know you’re available.',
@@ -192,7 +181,7 @@ export const en = {
   amount: 'Amount',
   currency: 'Currency',
   back: 'Home',
-  newTitle: 'Make room for the music.',
+  newTitle: 'New request',
   newIntro: 'Tell musicians what you need, then invite substitutes from your ensemble’s list.',
   basics: 'The essentials',
   details: 'The finer details',
@@ -244,8 +233,8 @@ export const en = {
   continueGoogle: 'Continue with Google',
   googleError: 'Google sign-in was cancelled or could not be completed. Please try again.',
   useEmail: 'Sign in with email instead',
-  loginTitle: 'A little less admin. More music.',
-  loginIntro: 'Get a secure sign-in link by email. No password to remember.',
+  loginTitle: 'Sign in',
+  loginIntro: 'We’ll email you a sign-in link.',
   sendLink: 'Send sign-in link',
   checkEmail: 'Check your inbox',
   checkEmailText:
@@ -272,8 +261,6 @@ export const en = {
   cancel: 'Cancel',
   publicPage: 'View request',
   signOut: 'Sign out',
-  footer: 'Good music starts with people.',
-  footerNote: 'For orchestras, big bands & ensembles.',
   required: 'Please check the required fields and try again.',
   genericError: 'Something went wrong. Please try again.',
   authError: 'Please sign in again to continue.',
@@ -363,7 +350,6 @@ export const da: Dictionary = {
   manageSubstitutes: 'Administrer vikarliste',
   inviteFailed:
     'Invitationen kunne ikke oprettes. Tjek, at forespørgslen er åben, og at musikeren stadig er på listen.',
-  privateCallsNote: 'Kun for ensemblet og personer med det private link.',
   invalidInvitation:
     'Invitationen er ugyldig eller udløbet. Kontakt ensemblet for at få et nyt link.',
 
@@ -391,8 +377,6 @@ export const da: Dictionary = {
 
   myEnsembles: 'Mine ensembler',
   newEnsemble: 'Opret et ensemble',
-  ensembleIntro:
-    'Ét privat sted til dit ensemble. Gem oplysningerne én gang, og find vikarer sammen.',
   privateEnsemble: 'Privat ensemble',
   sharedDefaults: 'Gemte ensembleoplysninger',
   editEnsemble: 'Rediger ensemble',
@@ -450,20 +434,11 @@ export const da: Dictionary = {
   saveChanges: 'Gem ændringer',
 
   openCalls: 'Åbne opslag',
-  findSub: 'Find en vikar',
+  findSub: 'Vælg ensemble',
   dashboard: 'Overblik',
-  eyebrow: 'FOR GLÆDEN VED AT SPILLE SAMMEN',
-  hero: 'Musikken spiller videre.',
-  headline: 'Find musikere, når du har brug for dem.',
-  subheadline: 'Ensemblets vikarliste, lige når du har brug for den.',
+  headline: 'Mangler du en vikar?',
+  subheadline: 'Spørg en fra jeres vikarliste, om de kan spille. Du får svar på mail.',
   browse: 'Se åbne opslag',
-  how: 'En ledig stol. En enkel løsning.',
-  step1: 'Vælg en musiker',
-  step1text: 'Åbn ensemblets private vikarliste.',
-  step2: 'Vælg en dato',
-  step2text: 'Prøvetid og spillested er allerede udfyldt.',
-  step3: 'Spørg direkte',
-  step3text: 'Send et personligt svarlink via e-mail eller sms.',
   upcoming: 'DET SKER SNART',
   openIntro: 'Der er plads til dig.',
   openText:
@@ -492,7 +467,7 @@ export const da: Dictionary = {
   amount: 'Beløb',
   currency: 'Valuta',
   back: 'Forside',
-  newTitle: 'Giv plads til musikken.',
+  newTitle: 'Ny forespørgsel',
   newIntro: 'Fortæl musikerne, hvad du mangler, og inviter vikarer fra ensemblets liste.',
   basics: 'Det vigtigste',
   details: 'De nærmere detaljer',
@@ -544,8 +519,8 @@ export const da: Dictionary = {
   continueGoogle: 'Fortsæt med Google',
   googleError: 'Login med Google blev afbrudt eller kunne ikke gennemføres. Prøv igen.',
   useEmail: 'Log ind med e-mail i stedet',
-  loginTitle: 'Mindre administration. Mere musik.',
-  loginIntro: 'Få et sikkert loginlink på e-mail. Ingen adgangskode at huske.',
+  loginTitle: 'Log ind',
+  loginIntro: 'Vi sender dig et loginlink på mail.',
   sendLink: 'Send loginlink',
   checkEmail: 'Tjek din indbakke',
   checkEmailText:
@@ -572,8 +547,6 @@ export const da: Dictionary = {
   cancel: 'Annuller',
   publicPage: 'Se forespørgsel',
   signOut: 'Log ud',
-  footer: 'God musik starter med mennesker.',
-  footerNote: 'Til orkestre, bigbands og ensembler.',
   required: 'Kontrollér de obligatoriske felter, og prøv igen.',
   genericError: 'Noget gik galt. Prøv igen.',
   authError: 'Log ind igen for at fortsætte.',

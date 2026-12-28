@@ -2,10 +2,7 @@ import Image from 'next/image';
 import { type Call, callStatus, dateLabel, timeRange } from '@/lib/domain';
 import { dictionary, instrumentName, type Locale } from '@/lib/i18n';
 
-const artwork: Record<string, string> = {
-  trombone: '/art/trombone.png',
-  bass_trombone: '/art/trombone.png',
-};
+import { instrumentArt } from '@/lib/instrument-art';
 
 export function CallTicket({ call, locale }: { call: Call; locale: Locale }) {
   const t = dictionary(locale);
@@ -46,7 +43,7 @@ export function Ticket({
   preview?: boolean;
 }) {
   const Heading = preview ? 'h2' : 'h1';
-  const art = artwork[instrument];
+  const art = instrumentArt(instrument);
   const [first, ...rest] = title.split(/\s+/);
   const split = first.length <= 4 && rest.length > 0;
   const longest = Math.max(...title.split(/\s+/).map((word) => word.length));

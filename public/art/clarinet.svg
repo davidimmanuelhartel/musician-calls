@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 340">
+ <g transform="rotate(44 170 170)" fill="#111">
+ <path d="M165-37h9l10 47h-28zM152 12h36v42h-36zM154 57h32v203q0 59 30 88h-92q30-29 30-88z"/>
+ <path d="M151 15h38m-38 35h38m-38 115h38m-38 103h38m-63 81h88" stroke="#ff510b" stroke-width="8"/>
+ <path d="M144 81v169m49-146v151" stroke="#111" stroke-width="5"/>
+ <path d="M161 72v181" stroke="#fff4df" stroke-width="3"/>
+ <defs><circle id="hole" cx="175" r="7" stroke-width="3" stroke="#fff4df"/></defs>
+ <use href="#hole" y="94"/><use href="#hole" y="117"/><use href="#hole" y="140"/><use href="#hole" y="188"/><use href="#hole" y="211"/><use href="#hole" y="234"/>
+ <path d="M143 81h15m-15 58h16m-17 86h15m26-115h13m-13 81h13m-13 60h13" stroke="#111" stroke-width="6"/>
+ </g>
+</svg>
