@@ -51,7 +51,8 @@ test('mobile: bilingual draft, PDF, verified publish, anonymous response, select
     page.getByRole('heading', { name: `Test Orchestra ${suffix}`, exact: true }),
   ).toBeVisible();
   const ensembleUrl = page.url();
-  await page.getByRole('link', { name: 'Substitutes', exact: true }).click();
+  await expect(page.locator('#substitutes')).toBeVisible();
+  await expect(page.locator('a[href*="calls/new"]')).toHaveCount(0);
   await expect(page.locator('#substitutes select')).toHaveCount(0);
   await page.getByRole('button', { name: 'Add substitute', exact: true }).click();
   const directoryForm = page.locator('.substitute-form');
@@ -61,7 +62,19 @@ test('mobile: bilingual draft, PDF, verified publish, anonymous response, select
   await directoryForm.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.locator('.substitute-row').getByText('David Musician')).toBeVisible();
   await page.locator('#substitutes').screenshot({ path: 'test-results/substitutes-mobile.png' });
-  await page.getByRole('link', { name: 'Find a substitute', exact: true }).last().click();
+  await page.getByRole('button', { name: 'Ask to play' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Date').fill(tomorrow);
+  await expect(dialog.getByText('16:30–21:00')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Prepare invitation' }).click();
+  const directSms = await dialog.getByRole('link', { name: 'SMS' }).getAttribute('href');
+  expect(decodeURIComponent(directSms!)).toContain('Test Organizer');
+  await expect(dialog.getByRole('link', { name: 'Email' })).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('link', { name: 'Requests', exact: true }).click();
+  await expect(page.locator('.dashboard-row h3')).toHaveText('David Musician');
+  // Exercise the legacy call editor by URL only.
+  await page.goto('/en/calls/new?ensemble=' + new URL(ensembleUrl).pathname.split('/').pop());
   await expect(page).toHaveURL(/\/en\/calls\/new\?ensemble=/);
   await expect(page.getByLabel('Ensemble name')).toHaveCount(0);
   await expect(page.getByLabel('Your name')).toHaveCount(0);
@@ -168,7 +181,8 @@ test('mobile: bilingual draft, PDF, verified publish, anonymous response, select
   await mp.goto(`${process.env.APP_URL}/en`);
   await expect(mp.getByText(`Test Orchestra ${suffix}`, { exact: true })).toHaveCount(0);
   await page.screenshot({ path: 'test-results/dashboard-mobile.png', fullPage: true });
-  await page.goto(ensembleUrl + '?view=substitutes');
+  await page.goto(ensembleUrl);
+  await page.getByText('Contact details', { exact: true }).click();
   page.once('dialog', (dialog) => dialog.accept());
   await page
     .locator('.substitute-row')

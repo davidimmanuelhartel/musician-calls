@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { dictionary, isLocale } from '@/lib/i18n';
 import { currentUser } from '@/lib/supabase/server';
-import { getCall, getResponses, getEnsemble, getSubstitutes } from '@/lib/data';
+import { getCall, getResponses, getEnsemble, getSubstitutes, requestSender } from '@/lib/data';
 import { callStatus } from '@/lib/domain';
 import { InviteSubstitutes } from '@/components/invite-substitutes';
 import { SelectMusician } from '@/components/select-musician';
@@ -23,6 +23,7 @@ export default async function Manage({
   const responses = await getResponses([id]);
   const substitutes = await getSubstitutes(call.ensemble_id, call.instrument);
   const status = callStatus(call);
+  const sender = call.direct_recipient ? await requestSender(id) : undefined;
   const groups = [
     { key: 'selected', label: t.selected, rows: responses.filter((r) => r.selected) },
     {
@@ -38,7 +39,7 @@ export default async function Manage({
   ];
   return (
     <div className="page">
-      <Link className="back" href={`/${locale}/ensembles/${call.ensemble_id}`}>
+      <Link className="back" href={`/${locale}/ensembles/${call.ensemble_id}?view=requests`}>
         <ArrowLeft />
         {t.ensembleBack}
       </Link>
@@ -64,7 +65,13 @@ export default async function Manage({
                 call_at: call.call_at,
                 end_at: call.end_at,
               }}
-              substitutes={substitutes}
+              direct={!!call.direct_recipient}
+              details={sender ? { sender, venue: call.venue } : undefined}
+              substitutes={
+                call.direct_recipient
+                  ? substitutes.filter((s) => s.id === call.direct_recipient)
+                  : substitutes
+              }
             />
           )}
         </div>

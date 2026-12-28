@@ -1,4 +1,5 @@
 'use client';
+import { QuickRequest, type RequestVenue } from './quick-request';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { dictionary, instruments, type Locale } from '@/lib/i18n';
@@ -6,13 +7,17 @@ import { type Substitute, substituteSchema } from '@/lib/substitutes';
 import { saveSubstitute, removeSubstitute } from '@/app/substitute-actions';
 export function SubstituteDirectory({
   locale,
-  ensembleId,
+  ensemble,
+  preferred,
   substitutes,
 }: {
   locale: Locale;
-  ensembleId: string;
+  ensemble: RequestVenue;
+  preferred?: string | null;
   substitutes: Substitute[];
 }) {
+  const ensembleId = ensemble.id;
+  const [player, setPlayer] = useState<Substitute | null>(null);
   const t = dictionary(locale),
     router = useRouter();
   const [editing, setEditing] = useState<string | null>(null);
@@ -36,15 +41,31 @@ export function SubstituteDirectory({
       rows: substitutes.filter((s) => s.instrument === key),
     }))
     .filter((group) => group.rows.length)
-    .sort((a, b) => a.label.localeCompare(b.label, locale));
+    .sort(
+      (a, b) =>
+        Number(b.key === preferred) - Number(a.key === preferred) ||
+        a.label.localeCompare(b.label, locale),
+    );
   return (
-    <section className="form-panel">
+    <section className="directory">
+      {player && (
+        <QuickRequest
+          player={player}
+          ensemble={ensemble}
+          locale={locale}
+          close={() => setPlayer(null)}
+        />
+      )}
       <div className="section-head">
         <h2>
           {t.substitutes} ({substitutes.length})
         </h2>
         {!editing && (
-          <button type="button" className="button small" onClick={() => edit()}>
+          <button
+            type="button"
+            className={substitutes.length ? 'button secondary small' : 'button small'}
+            onClick={() => edit()}
+          >
             {t.addSubstitute}
           </button>
         )}
@@ -150,42 +171,59 @@ export function SubstituteDirectory({
             <h3 className="instrument-group">{label}</h3>
             {rows.map((s) => (
               <article className="substitute-row" key={s.id}>
-                <div>
+                <div className="player">
+                  <span className="initials" aria-hidden="true">
+                    {s.name
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((p) => p[0])
+                      .join('')
+                      .toUpperCase()}
+                  </span>
                   <strong>{s.name}</strong>
-
+                </div>
+                <button className="button small" type="button" onClick={() => setPlayer(s)}>
+                  {t.askPlayer}
+                </button>
+                <details className="contact-options">
+                  <summary>{t.moreActions}</summary>
                   <div className="contact-links">
                     {s.phone && <a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`}>{s.phone}</a>}
                     {s.email && <a href={`mailto:${s.email}`}>{s.email}</a>}
                   </div>
-                </div>
-                <div className="substitute-actions">
-                  <button type="button" className="button secondary small" onClick={() => edit(s)}>
-                    {t.editSubstitute}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    className="button secondary small"
-                    onClick={async () => {
-                      if (!window.confirm(t.removeSubstituteConfirm)) return;
-                      setBusy(true);
-                      try {
-                        const r = await removeSubstitute(ensembleId, s.id);
-                        if (r.error) setError(t.genericError);
-                        else {
-                          if (editing === s.id) setEditing(null);
-                          router.refresh();
+                  <div className="substitute-actions">
+                    <button
+                      type="button"
+                      className="button secondary small"
+                      onClick={() => edit(s)}
+                    >
+                      {t.editSubstitute}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      className="button secondary small"
+                      onClick={async () => {
+                        if (!window.confirm(t.removeSubstituteConfirm)) return;
+                        setBusy(true);
+                        try {
+                          const r = await removeSubstitute(ensembleId, s.id);
+                          if (r.error) setError(t.genericError);
+                          else {
+                            if (editing === s.id) setEditing(null);
+                            router.refresh();
+                          }
+                        } catch {
+                          setError(t.genericError);
+                        } finally {
+                          setBusy(false);
                         }
-                      } catch {
-                        setError(t.genericError);
-                      } finally {
-                        setBusy(false);
-                      }
-                    }}
-                  >
-                    {t.removeSubstitute}
-                  </button>
-                </div>
+                      }}
+                    >
+                      {t.removeSubstitute}
+                    </button>
+                  </div>
+                </details>
               </article>
             ))}
           </section>

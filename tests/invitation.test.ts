@@ -19,6 +19,7 @@ test('a contact needs an email or a phone', () => {
   assert.equal(substituteSchema.safeParse(base).success, false);
   assert.equal(substituteSchema.parse({ ...base, email: contact.email }).phone, '');
   assert.equal(substituteSchema.parse({ ...base, phone: contact.phone }).email, '');
+  assert.ok(substituteSchema.safeParse({ ...base, phone: contact.phone, email: null }).success);
   assert.equal(substituteSchema.safeParse({ ...base, phone: '...' }).success, false);
 });
 test('Danish email and SMS carry the same personal link and local time', () => {
@@ -59,4 +60,18 @@ test('email and SMS show the complete rehearsal time', () => {
   );
   for (const link of [drafts.email, drafts.sms])
     assert.match(decodeURIComponent(link!), /18:30–21:00/);
+});
+
+test('direct requests include the sender and venue in both languages', () => {
+  for (const locale of ['en', 'da'] as const) {
+    const { email, sms } = invitationDrafts(locale, call, contact, link, false, {
+      sender: 'Mia Bell',
+      venue: 'Studio 3',
+    });
+    for (const channel of [email, sms]) {
+      const body = new URL(channel!).searchParams.get('body')!;
+      for (const part of ['Mia Bell', 'Studio 3', contact.name, call.ensemble_name, link])
+        assert.ok(body.includes(part));
+    }
+  }
 });

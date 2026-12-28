@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { SubstituteDirectory } from '@/components/substitute-directory';
 import { readSeating, chairLabel, ensembleTypes, type EnsembleType } from '@/lib/seating';
 import { notFound, redirect } from 'next/navigation';
-import { Plus, ArrowUpRight, ArrowLeft, LockKeyhole } from 'lucide-react';
+import { UserRound, ArrowUpRight, ArrowLeft, LockKeyhole } from 'lucide-react';
 import { dictionary, isLocale, instrumentName } from '@/lib/i18n';
-import { currentUser } from '@/lib/supabase/server';
+import { currentUser, supabaseServer } from '@/lib/supabase/server';
 import { getEnsemble, ensembleCalls, getResponses, getRoster, getSubstitutes } from '@/lib/data';
 import { splitCalls, callStatus, dateLabel, timeRange } from '@/lib/domain';
 import { InviteMembers, RemoveMember } from '@/components/ensemble-access';
@@ -20,27 +20,33 @@ export default async function EnsemblePage({
   const { locale, id } = await params;
   if (!isLocale(locale)) notFound();
   const { view } = await searchParams;
-  const tab = view === 'substitutes' || view === 'members' || view === 'settings' ? view : 'calls';
+  const tab =
+    view === 'requests' || view === 'members' || view === 'settings' ? view : 'substitutes';
   const base = `/${locale}/ensembles/${id}`;
   const user = await currentUser();
   if (!user)
     redirect(
-      `/${locale}/login?next=${encodeURIComponent(tab === 'calls' ? base : base + '?view=' + tab)}`,
+      `/${locale}/login?next=${encodeURIComponent(tab === 'substitutes' ? base : base + '?view=' + tab)}`,
     );
   const ensemble = await getEnsemble(id);
   if (!ensemble) notFound();
   const t = dictionary(locale);
   const owner = ensemble.owner_id === user.id;
 
-  const calls = tab === 'calls' ? await ensembleCalls(id) : [];
+  const calls = tab === 'requests' ? await ensembleCalls(id) : [];
   const members = tab === 'members' ? await getRoster(id) : [];
-  const substitutes = tab === 'substitutes' ? await getSubstitutes(id) : [];
+  const db = await supabaseServer();
+  const [{ data: profile }, substitutes] = await Promise.all([
+    db.from('organizer_profiles').select('name,instrument').eq('id', user.id).maybeSingle(),
+    tab === 'substitutes' || tab === 'requests' ? getSubstitutes(id) : Promise.resolve([]),
+  ]);
+  const names = new Map(substitutes.map((s) => [s.id, s.name]));
   const responses = await getResponses(calls.map((c) => c.id));
   const { upcoming, past, now } = splitCalls(calls);
   const chairs = readSeating(ensemble.seating);
   const links = {
-    calls: t.callsTab,
     substitutes: t.substitutes,
+    requests: t.requests,
     members: t.members,
     settings: t.settingsTab,
   };
@@ -49,7 +55,12 @@ export default async function EnsemblePage({
     return (
       <article className="dashboard-row" key={call.id}>
         <div>
-          <h3>{call.position || instrumentName(call.instrument, locale)}</h3>
+          <h3>
+            {call.direct_recipient
+              ? names.get(call.direct_recipient) || t.removedPlayer
+              : call.position || instrumentName(call.instrument, locale)}
+          </h3>
+          {call.direct_recipient && <p>{instrumentName(call.instrument, locale)}</p>}
           <p>
             {dateLabel(call.call_at, locale)} · {timeRange(call, locale)}
           </p>
@@ -98,31 +109,34 @@ export default async function EnsemblePage({
             )}
           </p>
         </div>
-        <Link className="button" href={`/${locale}/calls/new?ensemble=${id}`}>
-          <Plus />
-          {t.findSub}
+        <Link className="profile-link" href={`/${locale}/profile?ensemble=${id}`}>
+          <UserRound size={18} />
+          {t.myProfile}
+          {profile?.instrument && <span> · {instrumentName(profile.instrument, locale)}</span>}
         </Link>
       </div>
       <nav className="ensemble-nav" aria-label={ensemble.name}>
         {Object.entries(links).map(([key, title]) => (
           <Link
             key={key}
-            href={key === 'calls' ? base : base + '?view=' + key}
+            href={key === 'substitutes' ? base : base + '?view=' + key}
             aria-current={tab === key ? 'page' : undefined}
           >
             {title}
           </Link>
         ))}
       </nav>
-      {tab === 'calls' && (
+      {tab === 'requests' && (
         <>
           {upcoming.length ? (
             upcoming.map(renderCall)
           ) : (
             <section className="ensemble-empty">
               <div>
-                <h2>{past.length ? t.caughtUp : t.noEnsembleCalls}</h2>
-                <p>{t.noEnsembleCallsText}</p>
+                <h2>{t.noRequests}</h2>
+                <Link className="text-link" href={base}>
+                  {t.startFromList} →
+                </Link>
               </div>
               <Image src="/art/trio.png" width={210} height={210} alt="" />
             </section>
@@ -139,7 +153,18 @@ export default async function EnsemblePage({
       )}
       {tab === 'substitutes' && (
         <div id="substitutes">
-          <SubstituteDirectory locale={locale} ensembleId={id} substitutes={substitutes} />
+          <SubstituteDirectory
+            locale={locale}
+            ensemble={{
+              id,
+              name: ensemble.name,
+              venue: ensemble.venue,
+              rehearsal_start: ensemble.rehearsal_start,
+              rehearsal_end: ensemble.rehearsal_end,
+            }}
+            preferred={profile?.instrument}
+            substitutes={substitutes}
+          />
         </div>
       )}
       {tab === 'members' && (

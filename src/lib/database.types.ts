@@ -155,6 +155,7 @@ export type Database = {
           id: string
           instrument: string
           organizer_id: string
+          direct_recipient: string | null
           end_at: string | null
           performance_at: string | null
           position: string | null
@@ -178,6 +179,7 @@ export type Database = {
           id?: string
           instrument: string
           organizer_id: string
+          direct_recipient?: string | null
           end_at?: string | null
           performance_at?: string | null
           position?: string | null
@@ -201,6 +203,7 @@ export type Database = {
           id?: string
           instrument?: string
           organizer_id?: string
+          direct_recipient?: string | null
           end_at?: string | null
           performance_at?: string | null
           position?: string | null
@@ -366,18 +369,21 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          instrument: string | null
           phone: string | null
         }
         Insert: {
           created_at?: string
           id: string
           name: string
+          instrument?: string | null
           phone?: string | null
         }
         Update: {
           created_at?: string
           id?: string
           name?: string
+          instrument?: string | null
           phone?: string | null
         }
         Relationships: []
@@ -466,6 +472,10 @@ export type Database = {
           name: string
           user_id: string
         }[]
+      }
+      request_substitute: {
+        Args: { ensemble: string; recipient: string; starts: string; ends: string | null; expected: Json }
+        Returns: Json
       }
       prepare_invitation: {
         Args: { target_call: string; recipient: string; expected_email: string; expected_phone: string; replace_existing: boolean }

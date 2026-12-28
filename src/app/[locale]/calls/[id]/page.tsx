@@ -12,7 +12,7 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { dictionary, isLocale, instrumentName } from '@/lib/i18n';
-import { getSubstitutes } from '@/lib/data';
+import { getSubstitutes, requestSender } from '@/lib/data';
 import { callAccess, privateAttachments } from '@/lib/call-access';
 import { InviteSubstitutes } from '@/components/invite-substitutes';
 import { callStatus, dateLabel, timeLabel, timeRange, feeLabel } from '@/lib/domain';
@@ -36,9 +36,13 @@ export default async function Detail({
   const substitutes = own ? await getSubstitutes(call.ensemble_id, call.instrument) : [];
   const t = dictionary(locale);
   const status = callStatus(call);
+  const sender = call.direct_recipient ? await requestSender(id) : undefined;
   return (
     <div className="page">
-      <Link className="back" href={own ? `/${locale}/ensembles/${call.ensemble_id}` : `/${locale}`}>
+      <Link
+        className="back"
+        href={own ? `/${locale}/ensembles/${call.ensemble_id}?view=requests` : `/${locale}`}
+      >
         <ArrowLeft />
         {own ? t.backToCalls : t.back}
       </Link>
@@ -57,6 +61,11 @@ export default async function Detail({
       <div className="detail-layout">
         <CallTicket call={call} locale={locale} />
         <div className="call-actions">
+          {sender && !own && (
+            <p className="eyebrow">
+              {t.requestFrom} {sender}
+            </p>
+          )}
           {own ? (
             status === 'open' ? (
               <InviteSubstitutes
@@ -70,7 +79,13 @@ export default async function Detail({
                   call_at: call.call_at,
                   end_at: call.end_at,
                 }}
-                substitutes={substitutes}
+                direct={!!call.direct_recipient}
+                details={sender ? { sender, venue: call.venue } : undefined}
+                substitutes={
+                  call.direct_recipient
+                    ? substitutes.filter((s) => s.id === call.direct_recipient)
+                    : substitutes
+                }
               />
             ) : (
               <p>{t.closedText}</p>
@@ -126,13 +141,15 @@ export default async function Detail({
                 {call.address && <p className="hint">{call.address}</p>}
               </div>
             </div>
-            <div className="fact">
-              <Banknote />
-              <div>
-                <small>{t.compensation}</small>
-                <strong>{feeLabel(call, locale)}</strong>
+            {!call.direct_recipient && (
+              <div className="fact">
+                <Banknote />
+                <div>
+                  <small>{t.compensation}</small>
+                  <strong>{feeLabel(call, locale)}</strong>
+                </div>
               </div>
-            </div>
+            )}
           </div>
           <p className="hint">{t.timezone}</p>
           {call.repertoire && (

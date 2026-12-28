@@ -51,6 +51,7 @@ export type Call = {
   ensemble_name: string;
   instrument: string;
   position: string | null;
+  direct_recipient?: string | null;
   call_at: string;
   end_at?: string | null;
   performance_at: string | null;
@@ -157,11 +158,11 @@ export function safeNext(next: string | null, locale: Locale) {
   if (url.hash) return fallback;
   const id = '[0-9a-f-]{36}';
   const route = new RegExp(
-    `^/${locale}/(?:ensembles(?:/new|/${id}(?:/edit)?)?|join/[a-f0-9]{64}|dashboard(?:/${id})?)$`,
+    `^/${locale}/(?:profile|ensembles(?:/new|/${id}(?:/edit)?)?|join/[a-f0-9]{64}|dashboard(?:/${id})?)$`,
   );
   if (
     new RegExp(`^/${locale}/ensembles/${id}$`).test(url.pathname) &&
-    /^\?view=(members|settings|substitutes)$/.test(url.search)
+    /^\?view=(members|settings|substitutes|requests)$/.test(url.search)
   )
     return next;
   if (route.test(url.pathname) && !url.search) return next;

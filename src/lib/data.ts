@@ -1,5 +1,5 @@
 import 'server-only';
-import { configured, supabaseServer } from './supabase/server';
+import { configured, supabaseServer, supabaseAdmin } from './supabase/server';
 import type { Call, MusicianResponse } from './domain';
 export async function getCall(id: string): Promise<Call | null> {
   if (!configured() || !/^[0-9a-f-]{36}$/.test(id)) return null;
@@ -73,4 +73,14 @@ export async function getSubstitutes(ensembleId: string, instrument?: string) {
   const { data, error } = await query;
   if (error) throw error;
   return data || [];
+}
+
+// Only call after authorizing access to the request. Never expose the sender's email or phone.
+export async function requestSender(callId: string) {
+  const { data } = await supabaseAdmin()
+    .from('call_contacts')
+    .select('name')
+    .eq('call_id', callId)
+    .maybeSingle();
+  return data?.name;
 }

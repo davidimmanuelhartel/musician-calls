@@ -16,7 +16,9 @@ export function CallTicket({ call, locale }: { call: Call; locale: Locale }) {
       instrument={call.instrument}
       ensemble={call.ensemble_name}
       venue={call.venue}
-      label={status === 'open' ? t.privateCall : t[status]}
+      label={
+        status === 'open' ? (call.direct_recipient ? t.privateRequest : t.privateCall) : t[status]
+      }
       when={
         <time dateTime={call.call_at}>
           {dateLabel(call.call_at, locale)} · {timeRange(call, locale)}

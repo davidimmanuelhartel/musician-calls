@@ -16,6 +16,6 @@ export const substituteSchema = z
       .regex(/\d.*\d.*\d/)
       .or(z.literal(''))
       .default(''),
-    email: z.union([z.email().max(254), z.literal('')]).default(''),
+    email: z.union([z.email().max(254), z.literal(''), z.null()]).default(''),
   })
   .refine((contact) => contact.email || contact.phone);

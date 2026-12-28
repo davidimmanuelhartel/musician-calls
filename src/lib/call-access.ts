@@ -5,7 +5,7 @@ import { currentUser, supabaseAdmin, supabaseServer } from './supabase/server';
 import type { Call } from './domain';
 export async function callAccess(id: string, token?: string) {
   if (!z.uuid().safeParse(id).success) return null;
-  const user = await currentUser();
+  const user = token ? null : await currentUser();
   if (user) {
     const db = await supabaseServer();
     const { data } = await db.from('calls').select('*').eq('id', id).maybeSingle();
@@ -28,6 +28,7 @@ export async function callAccess(id: string, token?: string) {
   if (
     !call ||
     !substitute ||
+    (call.direct_recipient && call.direct_recipient !== substitute.id) ||
     substitute.ensemble_id !== call.ensemble_id ||
     substitute.instrument !== call.instrument
   )

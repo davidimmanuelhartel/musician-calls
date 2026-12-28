@@ -13,6 +13,7 @@ export function invitationDrafts(
   contact: Pick<Substitute, 'name' | 'email' | 'phone'>,
   url: string,
   ios: boolean,
+  details?: { sender: string; venue: string },
 ) {
   const part = call.position || instrumentName(call.instrument, locale);
   const date = dateLabel(call.call_at, locale);
@@ -22,7 +23,13 @@ export function invitationDrafts(
     locale === 'da'
       ? `Hej ${contact.name}, kan du vikariere hos ${call.ensemble_name} (${part}) ${date} kl. ${time}?\r\n\r\nSe detaljer og svar på dit personlige link:\r\n${url}`
       : `Hi ${contact.name}, can you play with ${call.ensemble_name} (${part}) on ${date} at ${time}?\r\n\r\nView details and reply using your personal link:\r\n${url}`;
-  const body = encodeURIComponent(message);
+  const body = encodeURIComponent(
+    details
+      ? locale === 'da'
+        ? `Hej ${contact.name}, kan du vikariere for mig i ${call.ensemble_name} (${part}) ${date} kl. ${time}?\r\n${details.venue}\r\n\r\nSvar her: ${url}\r\n\r\n${details.sender}`
+        : `Hi ${contact.name}, can you cover for me in ${call.ensemble_name} (${part}) on ${date} at ${time}?\r\n${details.venue}\r\n\r\nReply here: ${url}\r\n\r\n${details.sender}`
+      : message,
+  );
   const phone = contact.phone.replace(/[^+\d]/g, '');
   return {
     email: contact.email

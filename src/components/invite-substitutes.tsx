@@ -14,10 +14,14 @@ export function InviteSubstitutes({
   locale,
   call,
   substitutes,
+  direct = false,
+  details,
 }: {
   locale: Locale;
   call: InvitationCall;
   substitutes: Substitute[];
+  direct?: boolean;
+  details?: { sender: string; venue: string };
 }) {
   const t = dictionary(locale);
   const [links, setLinks] = useState<Record<string, string>>({});
@@ -49,13 +53,21 @@ export function InviteSubstitutes({
 
   return (
     <section className="invite-panel" id="invite">
-      <h2>{t.contactSubstitutes}</h2>
+      <h2>{direct ? t.privateRequest : t.contactSubstitutes}</h2>
+      {direct && !substitutes.length && <p>{t.removedPlayer}</p>}
 
       {substitutes.map((s) => {
         const url = links[s.id];
         const drafts =
           url &&
-          invitationDrafts(locale, call, s, url, /iPhone|iPad|iPod/.test(navigator.userAgent));
+          invitationDrafts(
+            locale,
+            call,
+            s,
+            url,
+            /iPhone|iPad|iPod/.test(navigator.userAgent),
+            details,
+          );
         return (
           <article className="substitute-row" key={s.id}>
             <div className="player">
@@ -105,7 +117,7 @@ export function InviteSubstitutes({
           </article>
         );
       })}
-      {adding || !substitutes.length ? (
+      {direct ? null : adding || !substitutes.length ? (
         <form
           className="quick-invite"
           onSubmit={async (e) => {
@@ -124,7 +136,7 @@ export function InviteSubstitutes({
               const result = await saveSubstitute(call.ensemble_id, contact.data);
               if (result.error) return setError(t.genericError);
               setAdding(false);
-              await prepare({ ...contact.data, email: contact.data.email.toLowerCase() });
+              await prepare({ ...contact.data, email: contact.data.email?.toLowerCase() ?? null });
             } catch {
               setError(t.genericError);
             } finally {

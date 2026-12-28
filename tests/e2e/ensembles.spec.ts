@@ -249,7 +249,7 @@ test('members join the existing private page and create simpler calls; drafts st
   await expect(mp.getByRole('link', { name: 'Edit ensemble', exact: true })).toHaveCount(0);
   await mp.getByRole('link', { name: 'Members', exact: true }).click();
   await expect(mp.getByRole('button', { name: 'Create invite link', exact: true })).toHaveCount(0);
-  await mp.getByRole('link', { name: 'Find a substitute', exact: true }).last().click();
+  await mp.goto(`/en/calls/new?ensemble=${id}`);
   await expect(mp).toHaveURL(new RegExp(`ensemble=${id}`));
   await expect(mp.getByLabel('Your name')).toHaveCount(0);
   await expect(mp.getByLabel('Ensemble name')).toHaveCount(0);
@@ -281,7 +281,7 @@ test('members join the existing private page and create simpler calls; drafts st
   await expect(panel.getByRole('button', { name: 'Invite', exact: true })).toBeEnabled();
   expect(await confirmation).toContain('previous link');
   expect((await request.get(draft.trim().split('\n').at(-1)!)).status()).toBe(200);
-  await page.goto(`/en/ensembles/${id}`);
+  await page.goto(`/en/ensembles/${id}?view=requests`);
   await expect(page.getByRole('heading', { name: 'Violin', exact: true })).toBeVisible();
   await page.goto(`/en/dashboard/${callId}`);
   await expect(page.getByRole('heading', { name: 'Responses (0)', exact: true })).toBeVisible();
@@ -536,4 +536,44 @@ test('canceling Google sign-in keeps the private invitation for retry', async ({
     expect(location.searchParams.get('error')).toBe('googleError');
     expect(location.searchParams.get('next')).toBe(next);
   }
+});
+
+test('direct requests are restricted to one listed musician and roll back stale contacts', async () => {
+  const owner = await account(),
+    outsider = await account();
+  const { id } = await createEnsemble(owner);
+  const player = {
+    name: 'Ella',
+    email: 'ella@example.org',
+    phone: '',
+    instrument: 'violin',
+    id: crypto.randomUUID(),
+  };
+  const second = { ...player, name: 'Sam', id: crypto.randomUUID() };
+  for (const payload of [player, second])
+    expect((await owner.db.rpc('save_substitute', { ensemble: id, payload })).error).toBeNull();
+  const args = {
+    ensemble: id,
+    recipient: player.id,
+    starts: new Date(Date.now() + 86400000).toISOString(),
+    ends: null,
+    expected: player,
+  };
+  expect((await outsider.db.rpc('request_substitute', args)).error).not.toBeNull();
+  expect(
+    (
+      await owner.db.rpc('request_substitute', {
+        ...args,
+        expected: { ...player, email: 'changed@example.org' },
+      })
+    ).error,
+  ).not.toBeNull();
+  expect((await owner.db.from('calls').select('id').eq('ensemble_id', id)).data).toEqual([]);
+  const { data, error } = await owner.db.rpc('request_substitute', args);
+  expect(error).toBeNull();
+  const request = data as { id: string; token: string };
+  expect(request.token).toMatch(/^[a-f0-9]{64}$/);
+  expect(
+    (await owner.db.rpc('invite_substitute', { call_id: request.id, substitute: second.id })).error,
+  ).not.toBeNull();
 });

@@ -20,9 +20,14 @@ export default async function Ensembles({ params }: { params: Promise<{ locale: 
           <h1>{t.myEnsembles}</h1>
           <p>{t.ensembleIntro}</p>
         </div>
-        <form action={signOut.bind(null, locale)}>
-          <button className="button secondary small">{t.signOut}</button>
-        </form>
+        <div className="draft-actions">
+          <Link className="text-link" href={`/${locale}/profile`}>
+            {t.myProfile}
+          </Link>
+          <form action={signOut.bind(null, locale)}>
+            <button className="button secondary small">{t.signOut}</button>
+          </form>
+        </div>
       </div>
       <Link className="button" style={{ marginBottom: 24 }} href={`/${locale}/ensembles/new`}>
         <Plus />
