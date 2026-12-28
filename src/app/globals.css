@@ -1778,11 +1778,35 @@ body:has(.request-sheet[open]) {
 .profile-ensembles .text-link {
   text-align: right;
 }
-.request-part p {
-  margin: 0 0 12px;
+.part-header,
+.part-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.part-header p {
+  margin: 0;
   font-size: 14px;
 }
-.request-part select {
+.part-header {
+  justify-content: space-between;
+  margin: -6px 0 2px;
+}
+.part-header select {
+  width: auto;
+  max-width: 60%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0;
+}
+.part-choice input {
+  flex: 0 0 7rem;
+}
+.part-choice select {
+  min-width: 0;
   font-size: 17px;
   font-weight: 700;
   padding: 9px 12px;

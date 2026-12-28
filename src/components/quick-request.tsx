@@ -45,16 +45,9 @@ export function QuickRequest({
         Number(b === player.instrument) - Number(a === player.instrument) ||
         instrumentName(a, locale).localeCompare(instrumentName(b, locale), locale),
     );
-  function numberedParts(first: number, last: number) {
-    return Array.from({ length: last - first + 1 }, (_, index) => {
-      const number = String(first + index);
-      return (
-        <option key={number} value={number}>
-          {callPart({ instrument, position: number }, locale)}
-        </option>
-      );
-    });
-  }
+  const numbers = [1, 2, 3, 4];
+  if (instrument === initialInstrument && initialPart && initialPart > 4) numbers.push(initialPart);
+  const name = instrumentName(instrument, locale);
   const dialog = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -145,30 +138,59 @@ export function QuickRequest({
           </p>
         ) : (
           <div className="request-part">
-            <p>{ensemble.name}</p>
-            <select
-              aria-label={t.requestPart}
-              value={part}
-              disabled={busy}
-              onChange={(event) => {
-                const value = event.target.value;
-                if (Object.hasOwn(instruments, value)) {
+            <div className="part-header">
+              <p>{ensemble.name}</p>
+              <select
+                aria-label={t.changeInstrument}
+                value=""
+                disabled={busy}
+                onChange={(event) => {
+                  const value = event.target.value;
                   setInstrument(value);
                   setPart(value === initialInstrument ? initialPart?.toString() || '' : '');
-                } else setPart(value);
-              }}
-            >
-              <option value="">{instrumentName(instrument, locale)}</option>
-              {numberedParts(1, 4)}
-              <optgroup label={t.changeInstrument}>
+                }}
+              >
+                <option value="" disabled>
+                  {t.changeInstrument}
+                </option>
                 {otherInstruments.map((key) => (
                   <option key={key} value={key}>
                     {instrumentName(key, locale)}
                   </option>
                 ))}
-              </optgroup>
-              <optgroup label={t.moreParts}>{numberedParts(5, 99)}</optgroup>
-            </select>
+              </select>
+            </div>
+            <div className="part-choice">
+              <select
+                aria-label={t.requestPart}
+                value={part}
+                disabled={busy}
+                onChange={(event) => setPart(event.target.value)}
+              >
+                <option value="">{name}</option>
+                {numbers.map((number) => (
+                  <option key={number} value={number}>
+                    {callPart({ instrument, position: String(number) }, locale)}
+                  </option>
+                ))}
+                <option value="custom">{name} …</option>
+              </select>
+              {part === 'custom' && (
+                <input
+                  form="quick-request"
+                  name="customPart"
+                  aria-label={t.partNumber}
+                  placeholder={t.partNumber}
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[1-9][0-9]?"
+                  maxLength={2}
+                  required
+                  autoFocus
+                  disabled={busy}
+                />
+              )}
+            </div>
           </div>
         )}
       </div>
@@ -212,6 +234,7 @@ export function QuickRequest({
         </div>
       ) : (
         <form
+          id="quick-request"
           className="request-body"
           onChange={() => setError('')}
           onSubmit={async (e) => {
@@ -230,7 +253,7 @@ export function QuickRequest({
                 message: fields.get('message') ?? undefined,
                 contact: player,
                 requested_instrument: instrument,
-                part_number: part,
+                part_number: part === 'custom' ? fields.get('customPart') : part,
                 date: manual ? other : selected,
                 call_time: custom ? fields.get('call_time') : start,
                 end_time: custom ? fields.get('end_time') : end,

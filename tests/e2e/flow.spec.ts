@@ -65,6 +65,20 @@ test('mobile: bilingual draft, PDF, verified publish, anonymous response, select
   await page.locator('#substitutes').screenshot({ path: 'test-results/substitutes-mobile.png' });
   await page.getByRole('button', { name: 'Ask to play' }).click();
   const dialog = page.locator('dialog[open]');
+  const parts = dialog.getByLabel('Instrument and part');
+  await expect(parts.locator('option')).toHaveText([
+    'Trombone',
+    'Trombone 1',
+    'Trombone 2',
+    'Trombone 3',
+    'Trombone 4',
+    'Trombone …',
+  ]);
+  await dialog.getByLabel('Change instrument').selectOption('trumpet');
+  await expect(parts.locator('option:checked')).toHaveText('Trumpet');
+  await dialog.getByLabel('Change instrument').selectOption('trombone');
+  await parts.selectOption('custom');
+  await dialog.getByLabel('Part no.').fill('7');
   await expect(dialog.locator('.date-choices button')).toHaveCount(3);
   await expect(dialog.locator('.date-choices button').first()).toHaveAttribute(
     'aria-pressed',
@@ -76,6 +90,7 @@ test('mobile: bilingual draft, PDF, verified publish, anonymous response, select
   await dialog.getByRole('button', { name: 'Copy link' }).click();
   const directSms = await dialog.getByRole('link', { name: 'SMS' }).getAttribute('href');
   expect(decodeURIComponent(directSms!)).toContain('Test Organizer');
+  expect(decodeURIComponent(directSms!)).toContain('Trombone 7');
   await expect(dialog.getByRole('link', { name: 'Email' })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Close' }).click();
   await page.getByRole('link', { name: 'Requests', exact: true }).click();
