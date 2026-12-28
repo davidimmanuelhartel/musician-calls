@@ -13,7 +13,7 @@ export const en = {
   readyToShare: 'Ready to share',
   requestFailed: 'Couldn’t prepare this request. Refresh the list and check the contact.',
   requestTimeError: 'Choose a future start and an end later that day, or leave the end blank.',
-  moreActions: 'Contact details',
+  askShort: 'Ask',
   requests: 'Requests',
   removedPlayer: 'Removed contact',
   privateRequest: 'Private request',
@@ -297,7 +297,7 @@ export const da: Dictionary = {
   requestFailed: 'Kunne ikke klargøre forespørgslen. Opdater listen og tjek kontakten.',
   requestTimeError:
     'Vælg en start i fremtiden og en sluttid senere samme dag, eller lad sluttid være tom.',
-  moreActions: 'Kontaktoplysninger',
+  askShort: 'Spørg',
   requests: 'Forespørgsler',
   removedPlayer: 'Fjernet kontakt',
   privateRequest: 'Privat forespørgsel',

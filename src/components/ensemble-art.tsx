@@ -13,18 +13,18 @@ export function EnsembleArt() {
           loading="eager"
         />
         <Image
-          src="/art/trombone.svg"
-          className="print-brass"
-          width={500}
-          height={430}
-          alt=""
-          loading="eager"
-        />
-        <Image
           src="/art/drum.svg"
           className="print-drum"
           width={400}
           height={340}
+          alt=""
+          loading="eager"
+        />
+        <Image
+          src="/art/trombone.svg"
+          className="print-brass"
+          width={500}
+          height={430}
           alt=""
           loading="eager"
         />

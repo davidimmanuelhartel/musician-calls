@@ -196,10 +196,13 @@ test('mobile: bilingual draft, PDF, verified publish, anonymous response, select
   await expect(mp.getByText(`Test Orchestra ${suffix}`, { exact: true })).toHaveCount(0);
   await page.screenshot({ path: 'test-results/dashboard-mobile.png', fullPage: true });
   await page.goto(ensembleUrl);
-  await page.getByText('Contact details', { exact: true }).click();
+  await expect(page.locator('.directory details')).toHaveCount(0);
+  await expect(page.locator('.player-part')).toHaveText('Trombone');
+  await expect(page.locator('.player-tools a')).toHaveAttribute('href', 'tel:+4512345678');
+  await page.getByRole('button', { name: 'Edit · David Musician' }).click();
   page.once('dialog', (dialog) => dialog.accept());
   await page
-    .locator('.substitute-row')
+    .locator('.substitute-form')
     .getByRole('button', { name: 'Remove', exact: true })
     .click();
   await expect(page.locator('.substitute-row')).toHaveCount(0);

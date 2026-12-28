@@ -1,4 +1,7 @@
 'use client';
+import Image from 'next/image';
+import { Mail, Phone, Pencil, Music } from 'lucide-react';
+import { instrumentArt } from '@/lib/instrument-art';
 import { QuickRequest, type RequestVenue } from './quick-request';
 import { useState } from 'react';
 import { dictionary, instruments, type Locale } from '@/lib/i18n';
@@ -23,6 +26,20 @@ export function SubstituteDirectory({
   const [values, setValues] = useState({ name: '', instrument: '', phone: '', email: '' });
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('');
+  async function remove(id: string) {
+    if (!window.confirm(t.removeSubstituteConfirm)) return;
+    setBusy(true);
+    setError('');
+    try {
+      const result = await removeSubstitute(ensembleId, id);
+      if (result.error) setError(t.genericError);
+      else setEditing(null);
+    } catch {
+      setError(t.genericError);
+    } finally {
+      setBusy(false);
+    }
+  }
   function edit(s?: Substitute) {
     setEditing(s?.id || crypto.randomUUID());
     setValues({
@@ -164,6 +181,11 @@ export function SubstituteDirectory({
               >
                 {t.cancel}
               </button>
+              {substitutes.some((s) => s.id === editing) && (
+                <button type="button" className="remove-contact" onClick={() => remove(editing)}>
+                  {t.removeSubstitute}
+                </button>
+              )}
             </div>
           </fieldset>
         </form>
@@ -175,74 +197,63 @@ export function SubstituteDirectory({
       )}
       {!editing && !substitutes.length && <p className="hint">{t.noSubstitutes}</p>}
       {!editing &&
-        groups.map(({ key, label, rows }) => (
-          <section key={key}>
-            <h3 className="instrument-group">{label}</h3>
-            {rows.map((s) => (
-              <article className="substitute-row" key={s.id}>
+        groups.map(({ key, label, rows }) => {
+          const art = instrumentArt(key);
+          return rows.map((s) => (
+            <article className="substitute-row" key={s.id}>
+              <span className="player">
+                <span className="player-instrument" aria-hidden="true">
+                  {art ? <Image src={art} width={36} height={36} alt="" /> : <Music size={19} />}
+                </span>
+                <span>
+                  <strong>{s.name}</strong>
+                  <span className="player-part">{label}</span>
+                </span>
+              </span>
+              <div className="player-tools">
+                {s.phone && (
+                  <a
+                    aria-label={t.phone + ' · ' + s.name + ' · ' + s.phone}
+                    title={s.phone}
+                    href={`tel:${s.phone.replace(/[^+\d]/g, '')}`}
+                  >
+                    <Phone />
+                    <span>{s.phone}</span>
+                  </a>
+                )}
+                {s.email && (
+                  <a
+                    aria-label={t.email + ' · ' + s.name + ' · ' + s.email}
+                    title={s.email}
+                    href={`mailto:${s.email}`}
+                  >
+                    <Mail />
+                    <span>{s.email}</span>
+                  </a>
+                )}
                 <button
-                  className="ask-row"
                   type="button"
-                  onClick={() => {
-                    setSent('');
-                    setPlayer(s);
-                  }}
+                  title={t.editSubstitute}
+                  aria-label={t.editSubstitute + ' · ' + s.name}
+                  onClick={() => edit(s)}
                 >
-                  <span className="player">
-                    <span className="initials" aria-hidden="true">
-                      {s.name
-                        .split(/\s+/)
-                        .slice(0, 2)
-                        .map((p) => p[0])
-                        .join('')
-                        .toUpperCase()}
-                    </span>
-                    <strong>{s.name}</strong>
-                  </span>
-                  <span className="button small">{t.askPlayer}</span>
+                  <Pencil />
                 </button>
-                <details className="contact-options">
-                  <summary>{t.moreActions}</summary>
-                  <div className="contact-links">
-                    {s.phone && <a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`}>{s.phone}</a>}
-                    {s.email && <a href={`mailto:${s.email}`}>{s.email}</a>}
-                  </div>
-                  <div className="substitute-actions">
-                    <button
-                      type="button"
-                      className="button secondary small"
-                      onClick={() => edit(s)}
-                    >
-                      {t.editSubstitute}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      className="button secondary small"
-                      onClick={async () => {
-                        if (!window.confirm(t.removeSubstituteConfirm)) return;
-                        setBusy(true);
-                        try {
-                          const r = await removeSubstitute(ensembleId, s.id);
-                          if (r.error) setError(t.genericError);
-                          else {
-                            if (editing === s.id) setEditing(null);
-                          }
-                        } catch {
-                          setError(t.genericError);
-                        } finally {
-                          setBusy(false);
-                        }
-                      }}
-                    >
-                      {t.removeSubstitute}
-                    </button>
-                  </div>
-                </details>
-              </article>
-            ))}
-          </section>
-        ))}
+              </div>
+              <button
+                className="ask-row button small"
+                type="button"
+                aria-label={t.askPlayer + ' · ' + s.name + ' · ' + label}
+                onClick={() => {
+                  setSent('');
+                  setPlayer(s);
+                }}
+              >
+                {t.askShort}
+              </button>
+            </article>
+          ));
+        })}
     </section>
   );
 }

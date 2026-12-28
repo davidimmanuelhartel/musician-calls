@@ -1,6 +1,6 @@
 # Tutti artwork
 
-The 20 instrument drawings in `public/art` were constructed directly from SVG geometry for Tutti. The homepage layers the keyboard, trombone and drum with CSS and the existing procedural grain. No photograph, traced image, external font or hosted illustration is required. The assets are stylized symbols, not fingering or construction diagrams.
+The 20 instrument drawings in `public/art` were constructed directly from SVG geometry for Tutti. The homepage layers the keyboard, trombone and drum over a paper collage in `public/art/paper.svg`. The paper edge, staff fragments, record grooves and halftone were drawn from SVG geometry for Tutti. The only other texture is the existing procedural grain. No portraits, sampled photos or external artwork are used in the collage. The assets are stylized symbols, not fingering or construction diagrams.
 
 The catalogue is in `src/lib/instrument-art.ts`. Violin and viola share a drawing, as do drums and percussion. The upright brass family shares a drawing for tuba, euphonium, tenor horn and baritone horn. Other and unrecognized instruments use the CSS record. The test in `tests/instrument-art.test.ts` checks the mapping against the instrument list and local files.
 
