@@ -11,11 +11,15 @@ export function SubstituteDirectory({
   locale,
   ensemble,
   preferred,
+  myInstrument,
+  myPart,
   substitutes,
 }: {
   locale: Locale;
   ensemble: RequestVenue;
   preferred?: string | null;
+  myInstrument?: string | null;
+  myPart?: number | null;
   substitutes: Substitute[];
 }) {
   const ensembleId = ensemble.id;
@@ -67,6 +71,7 @@ export function SubstituteDirectory({
       {player && (
         <QuickRequest
           player={player}
+          initialPart={myInstrument === player.instrument ? myPart : null}
           ensemble={ensemble}
           locale={locale}
           onSent={(date) => {

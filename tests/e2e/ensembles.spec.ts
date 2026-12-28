@@ -569,7 +569,7 @@ test('direct requests are restricted to one listed musician and roll back stale 
     recipient: player.id,
     starts: new Date(Date.now() + 86400000).toISOString(),
     ends: null,
-    expected: player,
+    expected: { ...player, part_number: 3 },
   };
   expect((await outsider.db.rpc('request_substitute', args)).error).not.toBeNull();
   expect(
@@ -582,6 +582,7 @@ test('direct requests are restricted to one listed musician and roll back stale 
   ).not.toBeNull();
   expect((await owner.db.from('calls').select('id').eq('ensemble_id', id)).data).toEqual([]);
   const { data, error } = await owner.db.rpc('request_substitute', args);
+  expect(data).toMatchObject({ position: '3' });
   expect(error).toBeNull();
   const request = data as { id: string; token: string };
   expect(request.token).toMatch(/^[a-f0-9]{64}$/);

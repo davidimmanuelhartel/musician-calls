@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowUpRight, CalendarDays, MapPin, Music2 } from 'lucide-react';
-import { dictionary, instrumentName, type Locale } from '@/lib/i18n';
+import { dictionary, callPart, type Locale } from '@/lib/i18n';
 import { type Call, dateLabel, timeRange, feeLabel, callStatus } from '@/lib/domain';
 export function CallCard({ call, locale }: { call: Call; locale: Locale }) {
   const t = dictionary(locale);
@@ -12,7 +12,7 @@ export function CallCard({ call, locale }: { call: Call; locale: Locale }) {
         </span>
         <span className={`badge ${callStatus(call)}`}>{t[callStatus(call)]}</span>
       </div>
-      <h3>{call.position || instrumentName(call.instrument, locale)}</h3>
+      <h3>{callPart(call, locale)}</h3>
       <p className="ensemble">{call.ensemble_name}</p>
       <div className="meta">
         <CalendarDays aria-hidden="true" />

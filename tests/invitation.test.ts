@@ -75,3 +75,15 @@ test('direct requests include the sender and venue in both languages', () => {
     }
   }
 });
+test('manual drafts include a numbered part with the instrument', () => {
+  const drafts = invitationDrafts(
+    'da',
+    { ...call, instrument: 'trombone', position: '2' },
+    contact,
+    link,
+    false,
+    { sender: 'Ada', venue: 'Hall', message: 'Hej!' },
+  );
+  for (const url of [drafts.email, drafts.sms])
+    assert.match(new URL(url!).searchParams.get('body')!, /Basun 2/);
+});

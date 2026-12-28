@@ -1,5 +1,5 @@
 import { TIMEZONE, dateLabel, timeRange, type Answer } from './domain';
-import { dictionary, instrumentName, type Locale } from './i18n';
+import { dictionary, callPart, type Locale } from './i18n';
 import type { Database } from './database.types';
 
 type RequestDetails = Pick<
@@ -29,7 +29,7 @@ export function replyEmail(
   const t = dictionary(locale);
   const labels = { available: t.yesReply, unavailable: t.noReply, maybe: t.maybe };
 
-  const part = clean(call.position || instrumentName(call.instrument, locale));
+  const part = clean(callPart(call, locale));
   const when = dateLabel(call.call_at, locale);
   const status = previous ? labels[previous] + ' → ' + labels[answer] : labels[answer];
   const da = locale === 'da';
@@ -90,7 +90,7 @@ export function confirmationEmail(call: ConfirmationDetails, locale: Locale, not
   const label = da ? 'Bekræftet' : 'Confirmed';
   const headline = da ? 'Pladsen er din!' : 'You’re in!';
   const hint = da ? 'Vi ses! Du behøver ikke at svare.' : 'See you there! No need to reply.';
-  const part = clean(call.position || instrumentName(call.instrument, locale));
+  const part = clean(callPart(call, locale));
   const ensemble = clean(call.ensemble_name);
   const when = dateLabel(call.call_at, locale);
   const location = [clean(call.venue), clean(call.address || '')].filter(Boolean);
@@ -142,7 +142,7 @@ export function invitationEmail(
     : 'Reply yes, no or maybe without signing in. Keep this link private.';
   const location = [clean(call.venue), clean(call.address || '')].filter(Boolean);
   const action = da ? 'Svar i Tutti' : 'Reply in Tutti';
-  const part = clean(call.position || instrumentName(call.instrument, locale));
+  const part = clean(callPart(call, locale));
   const ensemble = clean(call.ensemble_name);
   const when = dateLabel(call.call_at, locale);
   const link = new URL('/' + locale + '/calls/' + call.id + '?invite=' + call.token, origin).href;
@@ -205,7 +205,7 @@ function ticketHtml(
   },
 ) {
   const da = locale === 'da';
-  const part = clean(call.position || instrumentName(call.instrument, locale));
+  const part = clean(callPart(call, locale));
   const ensemble = clean(call.ensemble_name);
   const when = dateLabel(call.call_at, locale);
   const time = timeRange(call, locale);

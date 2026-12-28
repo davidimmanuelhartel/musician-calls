@@ -614,3 +614,11 @@ export const instruments = {
 export function instrumentName(value: string, locale: Locale) {
   return instruments[value as keyof typeof instruments]?.[locale === 'da' ? 1 : 0] ?? value;
 }
+
+// Numbered parts follow the viewer's language. Existing named chairs keep their own wording.
+export function callPart(call: { instrument: string; position?: string | null }, locale: Locale) {
+  const position = call.position?.trim();
+  const name = instrumentName(call.instrument, locale);
+  if (!position) return name;
+  return /^[1-9]\d?$/.test(position) ? `${name} ${position}` : position;
+}

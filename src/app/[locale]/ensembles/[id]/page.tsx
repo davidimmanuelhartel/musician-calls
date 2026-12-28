@@ -9,7 +9,7 @@ import { SubstituteDirectory } from '@/components/substitute-directory';
 import { readSeating, chairLabel, ensembleTypes, type EnsembleType } from '@/lib/seating';
 import { notFound, redirect } from 'next/navigation';
 import { UserRound, ArrowUpRight, ArrowLeft, LockKeyhole } from 'lucide-react';
-import { dictionary, isLocale, instrumentName } from '@/lib/i18n';
+import { dictionary, isLocale, callPart } from '@/lib/i18n';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
 import { getEnsemble, ensembleCalls, getRoster, getSubstitutes } from '@/lib/data';
 import { splitCalls, callStatus, dateLabel, timeRange } from '@/lib/domain';
@@ -70,9 +70,9 @@ export default async function EnsemblePage({
           <h3>
             {call.direct_recipient
               ? names.get(call.direct_recipient) || t.removedPlayer
-              : call.position || instrumentName(call.instrument, locale)}
+              : callPart(call, locale)}
           </h3>
-          {call.direct_recipient && <p>{instrumentName(call.instrument, locale)}</p>}
+          {call.direct_recipient && <p>{callPart(call, locale)}</p>}
           <p>
             {dateLabel(call.call_at, locale)} · {timeRange(call, locale)}
           </p>
@@ -191,6 +191,8 @@ export default async function EnsemblePage({
                   rehearsal_start: ensemble.rehearsal_start,
                   rehearsal_end: ensemble.rehearsal_end,
                 }}
+                myInstrument={me?.instrument}
+                myPart={me?.part_number}
                 preferred={preferred}
                 substitutes={substitutes}
               />

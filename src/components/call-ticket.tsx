@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { type Call, callStatus, dateLabel, timeRange } from '@/lib/domain';
-import { dictionary, instrumentName, type Locale } from '@/lib/i18n';
+import { dictionary, callPart, type Locale } from '@/lib/i18n';
 
 import { instrumentArt } from '@/lib/instrument-art';
 
@@ -9,7 +9,7 @@ export function CallTicket({ call, locale }: { call: Call; locale: Locale }) {
   const status = callStatus(call);
   return (
     <Ticket
-      title={call.position?.trim() || instrumentName(call.instrument, locale)}
+      title={callPart(call, locale)}
       instrument={call.instrument}
       ensemble={call.ensemble_name}
       venue={call.venue}

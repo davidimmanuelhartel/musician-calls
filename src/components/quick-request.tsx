@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Link2, Mail, MessageCircle, X } from 'lucide-react';
-import { dictionary, instrumentName, type Locale } from '@/lib/i18n';
+import { callPart, dictionary, instrumentName, type Locale } from '@/lib/i18n';
 import { upcomingRehearsals } from '@/lib/rehearsals';
 import { dateLabel, timeRange, TIMEZONE } from '@/lib/domain';
 import {
@@ -22,12 +22,14 @@ export function QuickRequest({
   locale,
   ensemble,
   player,
+  initialPart,
   close,
   onSent,
 }: {
   locale: Locale;
   ensemble: RequestVenue;
   player: Substitute;
+  initialPart?: number | null;
   close: () => void;
   onSent: (date: string) => void;
 }) {
@@ -116,9 +118,33 @@ export function QuickRequest({
           {result?.failed ? t.sendUnconfirmed : result ? t.readyToShare : t.askPlayer}
         </p>
         <h2 id="request-title">{player.name}</h2>
-        <p>
-          {instrumentName(player.instrument, locale)} · {ensemble.name}
-        </p>
+        {result ? (
+          <p>
+            {callPart(result.request, locale)} · {ensemble.name}
+          </p>
+        ) : (
+          <div className="request-part">
+            <div>
+              <strong>{instrumentName(player.instrument, locale)}</strong>
+              <p>{ensemble.name}</p>
+            </div>
+            <label>
+              {t.partNumber}
+              <input
+                type="number"
+                inputMode="numeric"
+                name="part_number"
+                form="quick-request"
+                min={1}
+                max={99}
+                step={1}
+                defaultValue={initialPart ?? ''}
+                placeholder="–"
+                disabled={busy}
+              />
+            </label>
+          </div>
+        )}
       </div>
       {result && drafts && url ? (
         <div className="request-body">
@@ -160,6 +186,7 @@ export function QuickRequest({
         </div>
       ) : (
         <form
+          id="quick-request"
           className="request-body"
           onChange={() => setError('')}
           onSubmit={async (e) => {
@@ -177,13 +204,16 @@ export function QuickRequest({
                 via,
                 message: fields.get('message') ?? undefined,
                 contact: player,
+                part_number: fields.get('part_number') ?? '',
                 date: manual ? other : selected,
                 call_time: custom ? fields.get('call_time') : start,
                 end_time: custom ? fields.get('end_time') : end,
               });
               if (response.sent && response.request)
                 onSent(
-                  dateLabel(response.request.call_at, locale) +
+                  callPart(response.request, locale) +
+                    ' · ' +
+                    dateLabel(response.request.call_at, locale) +
                     ' · ' +
                     timeRange(response.request, locale),
                 );

@@ -115,3 +115,24 @@ test('confirmation notes stay in the body and preserve line breaks safely', () =
     assert.deepEqual(confirmationEmail(data, locale, '  '), standard);
   }
 });
+test('a request keeps the chosen chair through invitation, reply and confirmation', () => {
+  const data = {
+    ...call,
+    position: '3',
+    venue: 'Hall',
+    address: null,
+    sender: 'Ada',
+    token: 'a'.repeat(64),
+  };
+  for (const locale of ['en', 'da'] as const) {
+    const name = locale === 'da' ? 'Basun 3' : 'Trombone 3';
+    for (const mail of [
+      invitationEmail(data, locale, 'https://example.org'),
+      replyEmail(data, 'Sam', 'available', undefined, locale, 'https://example.org'),
+      confirmationEmail(data, locale),
+    ]) {
+      for (const body of [mail.subject, mail.html, mail.text])
+        assert.ok(body.includes(name), mail.subject);
+    }
+  }
+});

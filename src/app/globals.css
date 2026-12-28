@@ -1778,3 +1778,28 @@ body:has(.request-sheet[open]) {
 .profile-ensembles .text-link {
   text-align: right;
 }
+.request-part,
+.request-part label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.request-part p {
+  font-size: 14px;
+}
+.request-part label {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+.request-part input {
+  width: 4.3rem;
+  padding: 8px;
+}
+@media (max-width: 360px) {
+  .request-part label {
+    flex-direction: column;
+    gap: 4px;
+  }
+}

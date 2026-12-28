@@ -1,5 +1,5 @@
 import { dateLabel, timeRange, type Call } from './domain';
-import { instrumentName, type Locale } from './i18n';
+import { callPart, type Locale } from './i18n';
 import type { Substitute } from './substitutes';
 
 export const invitationMessageLimit = 500;
@@ -31,7 +31,7 @@ export function invitationDrafts(
   ios: boolean,
   details?: { sender: string; venue: string; message?: string },
 ) {
-  const part = call.position || instrumentName(call.instrument, locale);
+  const part = callPart(call, locale);
   const date = dateLabel(call.call_at, locale);
   const time = timeRange(call, locale);
   const subject = [call.ensemble_name, part, date].join(' · ').replace(/[\r\n]/g, ' ');

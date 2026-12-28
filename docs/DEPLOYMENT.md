@@ -5,7 +5,7 @@ The POC is hosted at https://musician-calls.vercel.app.
 - Vercel project: https://vercel.com/davidimmanuelhartels-projects/musician-calls
 - Supabase project: https://supabase.com/dashboard/project/etwqitrdbmnkumqyvntg (personal organization, Stockholm / eu-north-1).
 - GitHub `main` is connected to Vercel for automatic deployment.
-- Database migrations through `20261228232416_member_parts.sql` are applied. Production credentials are configured in Vercel; local development continues using the separate Docker database.
+- Database migrations through `20261228232831_request_part.sql` are applied. Production credentials are configured in Vercel; local development continues using the separate Docker database.
 - Hosted Auth callbacks are configured for the production origin. Custom SMTP is still required for sign-in emails to users outside the Supabase project team. The free default sender also rejects custom email templates, so hosted emails retain Supabase defaults until SMTP is configured. The callback supports both standard PKCE links and custom token-hash links.
 
 The following steps document setup for another environment:
@@ -41,6 +41,8 @@ The implementation follows the [Next.js Proxy convention](https://nextjs.org/doc
 3. Refresh a private invite in a signed-out browser. The Google button appears when Supabase reports Google enabled. Sign in, verify the original invitation reopens, then join explicitly. Google sign-in works independently of SMTP. Email links remain available subject to the sender restrictions above.
 
 ## Direct requests
+
+Direct requests prefill the signed-in member’s part only for a matching instrument. Editing or clearing it changes the new request only. The numeric position is stored with the call and formatted in the recipient’s current language.
 
 The ensemble opens on its private directory. The personal profile instrument remains a private sorting preference. Each ensemble membership can store a shared instrument and optional part number (1–99). The new roster uses the existing membership checks. Joining and editing write only the signed-in member’s part. Name and phone are account-wide. Preparing an invitation creates a dated request and personal link in one transaction. The member sends it in their messaging app. The Requests tab tracks replies and includes legacy calls. Access to a personal link allows a reply, so share it only with its intended recipient.
 

@@ -4,7 +4,7 @@ import { eventTimes } from '@/lib/domain';
 import { headers } from 'next/headers';
 import { authOrigin } from '@/lib/auth-origin';
 import { sendInvitation } from '@/lib/notify-reply';
-import { memberPartSchema } from '@/lib/member-part';
+import { memberPartSchema, partNumberSchema } from '@/lib/member-part';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
@@ -59,6 +59,7 @@ export async function requestSubstitute(input: unknown) {
       ensemble: z.uuid(),
       contact: substituteSchema,
       locale: z.enum(['en', 'da']),
+      part_number: partNumberSchema,
       message: z.string().max(invitationMessageLimit).trim().optional(),
       via: z.enum(['email', 'sms', 'copy']),
       date: z.iso.date(),
@@ -67,7 +68,7 @@ export async function requestSubstitute(input: unknown) {
     })
     .safeParse(input);
   if (!parsed.success) return { error: 'required' } as const;
-  const { ensemble, contact, locale, via, message, ...schedule } = parsed.data;
+  const { ensemble, contact, locale, via, message, part_number, ...schedule } = parsed.data;
   if (via === 'email' && !contact.email) return { error: 'required' } as const;
   let times;
   try {
@@ -83,7 +84,7 @@ export async function requestSubstitute(input: unknown) {
       recipient: contact.id,
       starts: times.call_at,
       ends: times.end_at,
-      expected: contact,
+      expected: { ...contact, part_number },
     },
   );
   const result = z
@@ -93,6 +94,7 @@ export async function requestSubstitute(input: unknown) {
       ensemble_name: z.string(),
       venue: z.string(),
       sender: z.string(),
+      position: z.string().nullable(),
       address: z.string().nullable().optional(),
       email: z.email().optional(),
     })
@@ -106,7 +108,6 @@ export async function requestSubstitute(input: unknown) {
     ...times,
     ensemble_id: ensemble,
     instrument: contact.instrument,
-    position: null,
     address: result.data.address ?? null,
   };
   const sent =
