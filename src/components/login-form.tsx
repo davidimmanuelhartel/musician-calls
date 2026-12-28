@@ -23,6 +23,7 @@ export function LoginForm({
         e.preventDefault();
         setBusy(true);
         setError('');
+        setSent(false);
         try {
           const result = await sendMagicLink(locale, email, next);
           if (result.error) setError(result.error);
@@ -43,7 +44,12 @@ export function LoginForm({
           maxLength={254}
           autoComplete="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          disabled={busy}
+          onChange={(e) => {
+            setSent(false);
+            setError('');
+            setEmail(e.target.value);
+          }}
         />
       </label>
       <button className="button" disabled={busy}>

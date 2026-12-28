@@ -14,10 +14,13 @@ export async function GET(request: NextRequest) {
     : code
       ? await db.auth.exchangeCodeForSession(code)
       : { error: true };
-  const url = new URL(
-    result.error ? `/${locale}/login?error=linkError` : safeNext(p.get('next'), locale),
-    process.env.APP_URL || request.url,
-  );
+  const next = safeNext(p.get('next'), locale);
+  const url = new URL(result.error ? `/${locale}/login` : next, process.env.APP_URL || request.url);
+  if (result.error) {
+    // A replacement email must still lead back to the original ensemble invitation.
+    url.searchParams.set('error', 'linkError');
+    url.searchParams.set('next', next);
+  }
   return NextResponse.redirect(url, {
     headers: { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' },
   });

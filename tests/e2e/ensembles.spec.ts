@@ -505,3 +505,19 @@ test('removing a member revokes access to their committed PDFs without permittin
   await member.db.storage.from('call-pdfs').remove([path]);
   expect((await owner.db.storage.from('call-pdfs').download(path)).error).toBeNull();
 });
+
+test('an expired sign-in retains the invitation and rejects external destinations', async ({
+  request,
+}) => {
+  for (const locale of ['en', 'da']) {
+    const join = `/${locale}/join/${'b'.repeat(64)}`;
+    for (const next of [join, 'https://example.org']) {
+      const query = new URLSearchParams({ locale, next, error: 'access_denied' });
+      const response = await request.get(`/auth/confirm?${query}`, { maxRedirects: 0 });
+      const location = new URL(response.headers().location);
+      expect(location.pathname).toBe(`/${locale}/login`);
+      expect(location.searchParams.get('error')).toBe('linkError');
+      expect(location.searchParams.get('next')).toBe(next === join ? join : `/${locale}/ensembles`);
+    }
+  }
+});
