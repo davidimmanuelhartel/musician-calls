@@ -1,4 +1,6 @@
 'use client';
+import { RehearsalTimes } from './rehearsal-times';
+import { clockTime } from '@/lib/clock';
 import { useRef, useState } from 'react';
 import { CalendarDays, Pencil, X } from 'lucide-react';
 import { dictionary, type Locale } from '@/lib/i18n';
@@ -9,8 +11,8 @@ export function scheduleValues(form: HTMLFormElement) {
   const data = new FormData(form);
   return {
     rehearsal_days: data.getAll('rehearsal_days').map(Number),
-    rehearsal_start: String(data.get('rehearsal_start') || ''),
-    rehearsal_end: String(data.get('rehearsal_end') || ''),
+    rehearsal_start: clockTime(String(data.get('rehearsal_start') || '')),
+    rehearsal_end: clockTime(String(data.get('rehearsal_end') || '')),
   };
 }
 export function ScheduleFields({ locale, schedule }: { locale: Locale; schedule?: Schedule }) {
@@ -36,24 +38,11 @@ export function ScheduleFields({ locale, schedule }: { locale: Locale; schedule?
         </div>
       </fieldset>
       <p className="hint">{t.noRepeat}</p>
-      <div className="time-pair">
-        <label className="field">
-          {t.startTime}
-          <input
-            type="time"
-            name="rehearsal_start"
-            defaultValue={schedule?.rehearsal_start?.slice(0, 5)}
-          />
-        </label>
-        <label className="field">
-          {t.endTime}
-          <input
-            type="time"
-            name="rehearsal_end"
-            defaultValue={schedule?.rehearsal_end?.slice(0, 5)}
-          />
-        </label>
-      </div>
+      <RehearsalTimes
+        locale={locale}
+        start={schedule?.rehearsal_start?.slice(0, 5)}
+        end={schedule?.rehearsal_end?.slice(0, 5)}
+      />
       <p className="hint">{t.timezone}</p>
     </div>
   );
@@ -69,6 +58,7 @@ export function ScheduleButton({
 }) {
   const t = dictionary(locale);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [session, setSession] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   return (
@@ -78,7 +68,7 @@ export function ScheduleButton({
         type="button"
         onClick={() => {
           setError('');
-          dialog.current?.querySelector('form')?.reset();
+          setSession((n) => n + 1);
           dialog.current?.showModal();
         }}
       >
@@ -108,7 +98,7 @@ export function ScheduleButton({
         </div>
         <form
           className="request-body"
-          key={regularLabel(schedule, locale)}
+          key={regularLabel(schedule, locale) + session}
           onSubmit={async (e) => {
             e.preventDefault();
             const input = scheduleValues(e.currentTarget);

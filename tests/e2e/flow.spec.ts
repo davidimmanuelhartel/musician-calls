@@ -86,6 +86,12 @@ test('mobile: bilingual draft, PDF, verified publish, anonymous response, select
   );
   await dialog.getByRole('button', { name: 'Other date' }).click();
   await dialog.locator('input[type=date]').fill(tomorrow);
+  await dialog.getByText('16:30–21:00').click();
+  await dialog.getByRole('button', { name: 'Start +15 min' }).click();
+  await expect(dialog.locator('[name=call_time]')).toHaveValue('16:45');
+  await dialog.locator('[name=end_time]').fill('1630');
+  await expect(dialog.getByRole('alert')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Use regular time' }).click();
   await expect(dialog.getByText('16:30–21:00')).toBeVisible();
   await dialog.getByRole('button', { name: 'Copy link' }).click();
   const directSms = await dialog.getByRole('link', { name: 'SMS' }).getAttribute('href');

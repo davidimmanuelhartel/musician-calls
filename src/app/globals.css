@@ -1467,9 +1467,6 @@ body:has(.request-sheet[open]) {
 .musician-profile .hint {
   margin: 0;
 }
-.request-body .regular-time {
-  min-height: 0;
-}
 .request-body .draft-actions,
 .request-body > p.hint {
   margin-top: 16px;
@@ -1636,7 +1633,8 @@ body:has(.request-sheet[open]) {
 .weekdays label:hover span {
   border-color: var(--orange);
 }
-.request-body .regular-time button,
+.time-summary span,
+.restore-time,
 .alternate-date {
   font-size: 14px;
   min-height: 44px;
@@ -1650,7 +1648,7 @@ body:has(.request-sheet[open]) {
   width: 100%;
   margin-top: 8px;
 }
-.request-body .regular-time strong {
+.time-summary strong {
   font-size: 18px;
 }
 .date-field input {
@@ -1819,4 +1817,74 @@ body:has(.request-sheet[open]) {
   .request-sheet .request-body {
     gap: 12px;
   }
+}
+.request-venue {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.request-venue p {
+  min-width: 0;
+}
+.time-summary,
+.clock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.time-summary {
+  width: 100%;
+  border-radius: 8px;
+}
+.time-summary:hover span,
+.restore-time:hover,
+.clock-stepper button:enabled:hover {
+  background: var(--cream);
+}
+.rehearsal-times {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.clock-row label {
+  font-weight: 650;
+}
+.clock-row small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+}
+.clock-stepper {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1fr;
+  align-items: center;
+  width: min(226px, 74%);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f6f5f2;
+}
+.clock-stepper button {
+  min-height: 46px;
+  border-radius: 9px;
+  font-weight: 650;
+}
+.clock-stepper button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+.clock-stepper input {
+  text-align: center;
+  padding: 6px 0;
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 700;
+  border-color: var(--line);
+}
+.clock-error {
+  color: #a82602;
+  font-size: 14px;
 }

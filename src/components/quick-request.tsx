@@ -1,4 +1,6 @@
 'use client';
+import { RehearsalTimes } from './rehearsal-times';
+import { clockTime } from '@/lib/clock';
 import { useEffect, useRef, useState } from 'react';
 import { Link2, Mail, MessageCircle, X } from 'lucide-react';
 import { callPart, dictionary, instruments, instrumentName, type Locale } from '@/lib/i18n';
@@ -255,8 +257,8 @@ export function QuickRequest({
                 requested_instrument: instrument,
                 part_number: part === 'custom' ? fields.get('customPart') : part,
                 date: manual ? other : selected,
-                call_time: custom ? fields.get('call_time') : start,
-                end_time: custom ? fields.get('end_time') : end,
+                call_time: custom ? clockTime(String(fields.get('call_time') || '')) : start,
+                end_time: custom ? clockTime(String(fields.get('end_time') || '')) : end,
               });
               if (response.sent && response.request)
                 onSent(
@@ -337,34 +339,45 @@ export function QuickRequest({
                 />
               </label>
             )}
-            {custom ? (
-              <div className="time-pair">
-                <label className="field">
-                  {t.startTime}
-                  <input required name="call_time" type="time" defaultValue={start} />
-                </label>
-                <label className="field">
-                  {t.endTime} ({t.optional})<input name="end_time" type="time" defaultValue={end} />
-                </label>
-              </div>
-            ) : null}
-            {start && (
-              <div className="regular-time">
+            {custom && (
+              <RehearsalTimes
+                locale={locale}
+                start={start}
+                end={end}
+                request
+                onChange={() => setError('')}
+              />
+            )}
+            {!custom && (
+              <button
+                type="button"
+                className="time-summary"
+                onClick={() => {
+                  setError('');
+                  setCustom(true);
+                }}
+              >
                 <strong>
                   {start}–{end}
                 </strong>
+                <span>{t.changeTime}</span>
+              </button>
+            )}
+            <div className="request-venue">
+              <p>{ensemble.venue}</p>
+              {custom && start && (
                 <button
                   type="button"
+                  className="restore-time"
                   onClick={() => {
                     setError('');
-                    setCustom(!custom);
+                    setCustom(false);
                   }}
                 >
-                  {custom ? t.useRegular : t.changeTime}
+                  {t.useRegular}
                 </button>
-              </div>
-            )}
-            <p>{ensemble.venue}</p>
+              )}
+            </div>
             {error && (
               <p role="alert" className="alert">
                 {error}
