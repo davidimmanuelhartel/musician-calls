@@ -29,12 +29,20 @@ export async function removeSubstitute(ensembleId: string, id: string): Promise<
 }
 export async function inviteSubstitute(
   callId: string,
-  id: string,
-): Promise<ActionResult & { token?: string }> {
-  if (!z.uuid().safeParse(callId).success || !z.uuid().safeParse(id).success)
+  contact: { id: string; email: string | null; phone: string },
+  replaceExisting = false,
+): Promise<ActionResult & { token?: string; needsConfirmation?: boolean }> {
+  if (!z.uuid().safeParse(callId).success || !z.uuid().safeParse(contact?.id).success)
     return { error: 'required' };
   if (!(await currentUser())) return { error: 'authError' };
   const db = await supabaseServer();
-  const { data, error } = await db.rpc('invite_substitute', { call_id: callId, substitute: id });
+  const { data, error } = await db.rpc('prepare_invitation', {
+    target_call: callId,
+    recipient: contact.id,
+    expected_email: contact.email ?? '',
+    expected_phone: contact.phone,
+    replace_existing: replaceExisting === true,
+  });
+  if (error?.message === 'already_invited') return { needsConfirmation: true };
   return error ? { error: 'inviteFailed' } : { success: true, token: data };
 }

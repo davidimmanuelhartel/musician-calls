@@ -53,7 +53,7 @@ test('mobile: bilingual draft, PDF, verified publish, anonymous response, select
   const directoryForm = page.locator('.substitute-form');
   await directoryForm.getByLabel('Name').fill('David Musician');
   await directoryForm.getByLabel('Instrument').selectOption('trombone');
-  await directoryForm.getByRole('textbox', { name: 'Phone *', exact: true }).fill('+4512345678');
+  await directoryForm.getByRole('textbox', { name: 'Phone', exact: true }).fill('+4512345678');
   await directoryForm.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.locator('.substitute-row').getByText('David Musician')).toBeVisible();
   await page.locator('#substitutes').screenshot({ path: 'test-results/substitutes-mobile.png' });
@@ -93,26 +93,40 @@ test('mobile: bilingual draft, PDF, verified publish, anonymous response, select
       body: JSON.stringify({ message: 'Simulated upload failure' }),
     }),
   );
-  await page.getByRole('button', { name: 'Publish call', exact: true }).click();
+  await page.getByRole('button', { name: 'Create private call', exact: true }).click();
   await expect(page.locator('main [role="alert"]')).toContainText('A PDF could not be uploaded.');
   await expect(page).toHaveURL(/\/en\/calls\/new\?ensemble=/);
   await expect(page.getByText('Beethoven5.pdf', { exact: false }).first()).toBeVisible();
   await page.unroute('**/storage/v1/object/call-pdfs/**');
-  await page.getByRole('button', { name: 'Publish call', exact: true }).click();
-  await expect(page.getByText('Call published', { exact: false }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Create private call', exact: true }).click();
+  await expect(page.getByText('Private call created', { exact: false }).first()).toBeVisible();
   const callId = new URL(page.url()).pathname.split('/').pop()!;
   await expect(page.getByText('800 DKK', { exact: true })).toBeVisible();
   const musician = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const mp = await musician.newPage();
   expect((await mp.goto(`${process.env.APP_URL}/da/calls/${callId}`))!.status()).toBe(404);
-  await page.getByRole('button', { name: 'Create invitation link', exact: true }).click();
-  const invitationInput = page.locator('.invitation-link input');
-  await expect(invitationInput).toBeVisible();
+  await page.getByRole('button', { name: 'Invite', exact: true }).click();
+  const sms = page.getByRole('link', { name: 'SMS', exact: true });
+  await expect(sms).toHaveAttribute('href', /^sms:\+4512345678\?body=/);
+  const draft = new URL((await sms.getAttribute('href'))!).searchParams.get('body')!;
+  expect(draft).toContain('2nd Trombone');
+  expect(draft).toContain('16:30');
   await page.locator('.invitation-link').screenshot({ path: 'test-results/invitation-mobile.png' });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
-  const invitationUrl = (await invitationInput.inputValue()).replace('/en/calls/', '/da/calls/');
+  const ticket = page.locator('.ticket');
+  await expect(ticket.getByRole('heading', { name: '2nd Trombone' })).toBeVisible();
+  await expect(ticket.locator('time')).toContainText('16:30');
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    const card = (await ticket.boundingBox())!;
+    const actions = (await page.locator('#invite').boundingBox())!;
+    if (width === 390) expect(actions.y).toBeGreaterThanOrEqual(card.y + card.height);
+    else expect(actions.x).toBeGreaterThanOrEqual(card.x + card.width);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  const invitationUrl = draft.trim().split('\n').at(-1)!.replace('/en/calls/', '/da/calls/');
   await mp.goto(invitationUrl);
   await expect(mp.locator('html')).toHaveAttribute('lang', 'da');
   const link = mp.getByRole('link', { name: 'Beethoven5.pdf' });

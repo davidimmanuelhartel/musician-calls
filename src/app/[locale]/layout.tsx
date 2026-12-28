@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Header, Footer } from '@/components/shell';
 import { isLocale } from '@/lib/i18n';
+import '@fontsource-variable/inter/index.css';
 import '../globals.css';
+import '../ticket.css';
 export const metadata: Metadata = {
   title: { default: 'Tutti — Find your next substitute', template: '%s · Tutti' },
   description: 'Last-minute substitute calls for orchestras, big bands and ensembles.',

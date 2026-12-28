@@ -217,6 +217,7 @@ test('rotated and expired invitations cannot join; nonmembers cannot edit or del
 test('members join the existing private page and create simpler calls; drafts stay with their ensemble', async ({
   page,
   browser,
+  request,
 }) => {
   const owner = await account();
   const { id, payload } = await createEnsemble(owner);
@@ -255,9 +256,28 @@ test('members join the existing private page and create simpler calls; drafts st
     .getByLabel('Date', { exact: false })
     .fill(new Date(Date.now() + 86400000).toISOString().slice(0, 10));
   await mp.getByRole('textbox', { name: 'Time *', exact: true }).fill('18:00');
-  await mp.getByRole('button', { name: 'Publish call', exact: true }).click();
-  await expect(mp.getByText('Call published', { exact: false }).first()).toBeVisible();
+  await mp.getByRole('button', { name: 'Create private call', exact: true }).click();
+  await expect(mp.getByText('Private call created', { exact: false }).first()).toBeVisible();
   const callId = new URL(mp.url()).pathname.split('/').pop()!;
+  const panel = mp.locator('#invite');
+  await panel.getByLabel('Name').fill('Ella');
+  await panel.getByLabel('Email').fill('ella@example.org');
+  await panel.getByRole('button', { name: 'Save and invite' }).click();
+  const email = panel.getByRole('link', { name: 'Email invite', exact: true });
+  await expect(email).toHaveAttribute('href', /^mailto:ella@example.org\?/);
+  const draft = new URL((await email.getAttribute('href'))!).searchParams.get('body')!;
+  expect(draft).toContain(`/en/calls/${callId}?invite=`);
+  await expect(panel.getByRole('link', { name: 'SMS' })).toHaveCount(0);
+  await mp.reload();
+  const confirmation = mp.waitForEvent('dialog').then(async (dialog) => {
+    const message = dialog.message();
+    await dialog.dismiss();
+    return message;
+  });
+  await panel.getByRole('button', { name: 'Invite', exact: true }).click();
+  await expect(panel.getByRole('button', { name: 'Invite', exact: true })).toBeEnabled();
+  expect(await confirmation).toContain('previous link');
+  expect((await request.get(draft.trim().split('\n').at(-1)!)).status()).toBe(200);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Violin', exact: true })).toBeVisible();
   await page.goto(`/en/dashboard/${callId}`);
@@ -267,13 +287,15 @@ test('members join the existing private page and create simpler calls; drafts st
   await expect(page.getByText('Your draft is saved on this device.')).toBeVisible();
   await page.goto(`/en/calls/new?ensemble=${second.id}`);
   await expect(page.getByLabel('Position / chair')).toHaveValue('');
-  await expect(page.getByText('Second venue', { exact: true })).toBeVisible();
+  await expect(
+    page.locator('.saved-defaults').getByText('Second venue', { exact: true }),
+  ).toBeVisible();
   await page.getByLabel('Position / chair').fill('Second ensemble draft');
   await expect(page.getByText('Your draft is saved on this device.')).toBeVisible();
   await page.goto(`/en/calls/new?ensemble=${id}`);
   await expect(page.getByLabel('Position / chair')).toHaveValue('First ensemble draft');
   await mp.goto(`${process.env.APP_URL}/en/calls/new?ensemble=${second.id}`);
-  await expect(mp.getByRole('button', { name: 'Publish call', exact: true })).toHaveCount(0);
+  await expect(mp.getByRole('button', { name: 'Create private call', exact: true })).toHaveCount(0);
   await page.goto(`/en/ensembles/${id}`);
   await page.screenshot({ path: 'test-results/ensemble-desktop.png', fullPage: true });
   await mp.goto(`${process.env.APP_URL}/da/ensembles/${id}`);
@@ -317,8 +339,8 @@ test('seating templates can be customized and reused for bilingual calls', async
     .getByLabel('Date', { exact: false })
     .fill(new Date(Date.now() + 86400000).toISOString().slice(0, 10));
   await page.getByRole('textbox', { name: 'Time *', exact: true }).fill('18:00');
-  await page.getByRole('button', { name: 'Publish call', exact: true }).click();
-  await expect(page.getByText('Call published', { exact: false }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Create private call', exact: true }).click();
+  await expect(page.getByText('Private call created', { exact: false }).first()).toBeVisible();
   const callId = new URL(page.url()).pathname.split('/').pop()!;
   const call = (await admin.from('calls').select('*').eq('id', callId).single()).data!;
   expect(call.instrument).toBe('saxophone');

@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { dictionary, isLocale } from '@/lib/i18n';
@@ -16,8 +17,9 @@ export default async function NewEnsemble({ params }: { params: Promise<{ locale
     .eq('id', user.id)
     .maybeSingle();
   return (
-    <div className="page">
+    <div className="page editor">
       <Link className="back" href={`/${locale}/ensembles`}>
+        <ArrowLeft />
         {t.returnEnsembles}
       </Link>
       <div className="page-title">
@@ -25,7 +27,7 @@ export default async function NewEnsemble({ params }: { params: Promise<{ locale
         <h1>{t.newEnsemble}</h1>
         <p>{t.profileIntro}</p>
       </div>
-      <div style={{ maxWidth: 740 }}>
+      <div>
         <EnsembleForm
           locale={locale}
           profile={{ name: profile?.name || '', phone: profile?.phone || '' }}

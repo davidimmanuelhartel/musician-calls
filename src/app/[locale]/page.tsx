@@ -27,7 +27,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
           <p className="hero-note">{t.privateCallsNote}</p>
         </div>
-        <EnsembleArt locale={locale} />
+        <EnsembleArt />
       </section>
       <section className="steps" aria-label={t.how}>
         {[

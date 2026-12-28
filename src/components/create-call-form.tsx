@@ -2,8 +2,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, FileText, X } from 'lucide-react';
-import { dictionary, instruments, type Locale, type Dictionary } from '@/lib/i18n';
-import { MAX_FILE_SIZE, callSchema, eventTimes } from '@/lib/domain';
+import { Ticket } from './call-ticket';
+import { dictionary, instrumentName, instruments, type Locale, type Dictionary } from '@/lib/i18n';
+import { dateLabel, MAX_FILE_SIZE, callSchema, eventTimes } from '@/lib/domain';
 import { type Ensemble, ensembleDefaults } from '@/lib/ensembles';
 import { readSeating, chairLabel } from '@/lib/seating';
 import { VenueField } from '@/components/venue-field';
@@ -208,209 +209,230 @@ export function CreateCallForm({
   }
   if (!ready) return <p aria-live="polite">{t.working}</p>;
   return (
-    <form onSubmit={submit}>
-      <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-        <section className="form-panel">
-          <h2>{t.basics}</h2>
-          <div className="form-grid">
-            {chairs.length > 0 && (
-              <label className="field full">
-                {t.savedChair} *
-                <select
-                  value={
-                    customChair
-                      ? 'custom'
-                      : String(
-                          chairs.findIndex(
-                            (c) =>
-                              c.instrument === values.instrument &&
-                              (c.en === values.position || c.da === values.position),
-                          ),
-                        )
-                  }
-                  onChange={(e) => {
-                    if (e.target.value === 'custom') {
-                      setCustomChair(true);
-                      return;
-                    }
-                    const chair = chairs[Number(e.target.value)];
-                    if (chair) {
-                      setCustomChair(false);
-                      setSaved(false);
-                      setValues((v) => ({
-                        ...v,
-                        instrument: chair.instrument,
-                        position: chairLabel(chair, locale),
-                      }));
-                    }
-                  }}
-                >
-                  <option value="-1" disabled>
-                    {t.chooseChair}
-                  </option>
-                  {chairs.map((chair, index) => (
-                    <option key={index} value={index}>
-                      {chairLabel(chair, locale)}
-                    </option>
-                  ))}
-                  <option value="custom">{t.customChair}</option>
-                </select>
-              </label>
-            )}
-            {(chairs.length === 0 ||
-              customChair ||
-              (!!values.instrument &&
-                !chairs.some(
-                  (c) =>
-                    c.instrument === values.instrument &&
-                    (c.en === values.position || c.da === values.position),
-                ))) && (
-              <>
-                <label className="field">
-                  {t.instrument} *
+    <>
+      {' '}
+      <form onSubmit={submit}>
+        <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+          <section className="form-panel">
+            <h2>{t.basics}</h2>
+            <div className="form-grid">
+              {chairs.length > 0 && (
+                <label className="field full">
+                  {t.savedChair} *
                   <select
-                    name="instrument"
-                    value={values.instrument}
-                    onChange={(e) => change('instrument', e.target.value)}
-                    required
+                    value={
+                      customChair
+                        ? 'custom'
+                        : String(
+                            chairs.findIndex(
+                              (c) =>
+                                c.instrument === values.instrument &&
+                                (c.en === values.position || c.da === values.position),
+                            ),
+                          )
+                    }
+                    onChange={(e) => {
+                      if (e.target.value === 'custom') {
+                        setCustomChair(true);
+                        return;
+                      }
+                      const chair = chairs[Number(e.target.value)];
+                      if (chair) {
+                        setCustomChair(false);
+                        setSaved(false);
+                        setValues((v) => ({
+                          ...v,
+                          instrument: chair.instrument,
+                          position: chairLabel(chair, locale),
+                        }));
+                      }
+                    }}
                   >
-                    <option value="">{t.chooseInstrument}</option>
-                    {Object.entries(instruments).map(([id, names]) => (
-                      <option key={id} value={id}>
-                        {names[locale === 'da' ? 1 : 0]}
+                    <option value="-1" disabled>
+                      {t.chooseChair}
+                    </option>
+                    {chairs.map((chair, index) => (
+                      <option key={index} value={index}>
+                        {chairLabel(chair, locale)}
                       </option>
                     ))}
+                    <option value="custom">{t.customChair}</option>
                   </select>
                 </label>
-                {field('position', t.position, 'text', false, 100)}
-              </>
-            )}
-            {field('date', t.date, 'date', true)}
-            {field('call_time', t.callTime, 'time', true)}
-            {field('performance_time', t.performance, 'time')}
-          </div>
-          <p className="hint">{t.timezone}</p>
-        </section>
-        <section className="form-panel">
-          <h2>{t.sharedDefaults}</h2>
-          <div className="saved-defaults">
-            <strong>{ensemble.name}</strong>
-            <span>{values.venue}</span>
-            {values.address && <span>{values.address}</span>}
-          </div>
-          <p className="hint">{t.savedDetails}</p>
-          <details className="call-overrides">
-            <summary>{t.changeCallDetails}</summary>
-            <p className="hint">{t.callOnlyChanges}</p>
-            <VenueField
-              locale={locale}
-              venue={values.venue}
-              address={values.address}
-              onChange={(venue, address) => {
-                setSaved(false);
-                setValues((v) => ({ ...v, venue, address }));
-              }}
-            />
-          </details>
-        </section>
-        <section className="form-panel">
-          <h2>{t.callDetails}</h2>
-          <div className="form-grid">
-            <label className="field">
-              {t.compensation}
-              <select
-                value={values.compensation_type}
-                onChange={(e) => change('compensation_type', e.target.value)}
-              >
-                <option value="negotiable">{t.negotiable}</option>
-                <option value="unpaid">{t.unpaid}</option>
-                <option value="paid">{t.paid}</option>
-              </select>
-            </label>
-            {values.compensation_type === 'paid' && (
-              <>
-                {field('compensation_amount', t.amount, 'number', true, 12)}
-                <label className="field">
-                  {t.currency}
-                  <select
-                    value={values.currency}
-                    onChange={(e) => change('currency', e.target.value)}
-                  >
-                    {['DKK', 'EUR', 'SEK', 'NOK', 'GBP'].map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
-                </label>
-              </>
-            )}
-          </div>
-          <label className="field" style={{ marginTop: 20 }}>
-            <span className="field-label">
-              {t.information} <small>{t.optional}</small>
-            </span>
-            <textarea
-              name="description"
-              value={values.description}
-              onChange={(e) => change('description', e.target.value)}
-              maxLength={5000}
-            />
-          </label>
-        </section>
-        <section className="form-panel">
-          <h2>{t.attachments}</h2>
-          <label className="field">
-            {t.addFiles}
-            <input
-              ref={fileInput}
-              type="file"
-              accept="application/pdf,.pdf"
-              multiple
-              onChange={(e) => void addFiles(e.target.files)}
-            />
-          </label>
-          <p className="hint">{t.pdfHint}</p>
-          <div className="file-list">
-            {files.map((file, i) => (
-              <div className="file-row" key={`${file.name}-${i}`}>
-                <span className="file-name">
-                  <FileText />
-                  {file.name}
-                </span>
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={`${t.remove} ${file.name}`}
-                  onClick={() => {
-                    setSaved(false);
-                    setFiles((f) => f.filter((_, index) => index !== i));
-                  }}
+              )}
+              {(chairs.length === 0 ||
+                customChair ||
+                (!!values.instrument &&
+                  !chairs.some(
+                    (c) =>
+                      c.instrument === values.instrument &&
+                      (c.en === values.position || c.da === values.position),
+                  ))) && (
+                <>
+                  <label className="field">
+                    {t.instrument} *
+                    <select
+                      name="instrument"
+                      value={values.instrument}
+                      onChange={(e) => change('instrument', e.target.value)}
+                      required
+                    >
+                      <option value="">{t.chooseInstrument}</option>
+                      {Object.entries(instruments).map(([id, names]) => (
+                        <option key={id} value={id}>
+                          {names[locale === 'da' ? 1 : 0]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {field('position', t.position, 'text', false, 100)}
+                </>
+              )}
+              {field('date', t.date, 'date', true)}
+              {field('call_time', t.callTime, 'time', true)}
+              {field('performance_time', t.performance, 'time')}
+            </div>
+            <p className="hint">{t.timezone}</p>
+          </section>
+          <section className="form-panel">
+            <h2>{t.sharedDefaults}</h2>
+            <div className="saved-defaults">
+              <strong>{ensemble.name}</strong>
+              <span>{values.venue}</span>
+              {values.address && <span>{values.address}</span>}
+            </div>
+            <p className="hint">{t.savedDetails}</p>
+            <details className="call-overrides">
+              <summary>{t.changeCallDetails}</summary>
+              <p className="hint">{t.callOnlyChanges}</p>
+              <VenueField
+                locale={locale}
+                venue={values.venue}
+                address={values.address}
+                onChange={(venue, address) => {
+                  setSaved(false);
+                  setValues((v) => ({ ...v, venue, address }));
+                }}
+              />
+            </details>
+          </section>
+          <section className="form-panel">
+            <h2>{t.callDetails}</h2>
+            <div className="form-grid">
+              <label className="field">
+                {t.compensation}
+                <select
+                  value={values.compensation_type}
+                  onChange={(e) => change('compensation_type', e.target.value)}
                 >
-                  <X />
-                </button>
-              </div>
-            ))}
-          </div>
-        </section>
-        <p className="hint">
-          {t.postedBy} <strong>{user.name}</strong> · {user.email}
-          <br />
-          {t.teamContact}
-        </p>
-        {error && (
-          <div className="alert" role="alert">
-            {t[error as keyof Dictionary] || t.genericError}
-          </div>
-        )}
-        <div className="submit-row">
-          <p className="hint" role="status">
-            {saved ? t.draftSaved : ''}
+                  <option value="negotiable">{t.negotiable}</option>
+                  <option value="unpaid">{t.unpaid}</option>
+                  <option value="paid">{t.paid}</option>
+                </select>
+              </label>
+              {values.compensation_type === 'paid' && (
+                <>
+                  {field('compensation_amount', t.amount, 'number', true, 12)}
+                  <label className="field">
+                    {t.currency}
+                    <select
+                      value={values.currency}
+                      onChange={(e) => change('currency', e.target.value)}
+                    >
+                      {['DKK', 'EUR', 'SEK', 'NOK', 'GBP'].map((c) => (
+                        <option key={c}>{c}</option>
+                      ))}
+                    </select>
+                  </label>
+                </>
+              )}
+            </div>
+            <label className="field" style={{ marginTop: 20 }}>
+              <span className="field-label">
+                {t.information} <small>{t.optional}</small>
+              </span>
+              <textarea
+                name="description"
+                value={values.description}
+                onChange={(e) => change('description', e.target.value)}
+                maxLength={5000}
+              />
+            </label>
+          </section>
+          <section className="form-panel">
+            <h2>{t.attachments}</h2>
+            <label className="field">
+              {t.addFiles}
+              <input
+                ref={fileInput}
+                type="file"
+                accept="application/pdf,.pdf"
+                multiple
+                onChange={(e) => void addFiles(e.target.files)}
+              />
+            </label>
+            <p className="hint">{t.pdfHint}</p>
+            <div className="file-list">
+              {files.map((file, i) => (
+                <div className="file-row" key={`${file.name}-${i}`}>
+                  <span className="file-name">
+                    <FileText />
+                    {file.name}
+                  </span>
+                  <button
+                    type="button"
+                    className="icon-button"
+                    aria-label={`${t.remove} ${file.name}`}
+                    onClick={() => {
+                      setSaved(false);
+                      setFiles((f) => f.filter((_, index) => index !== i));
+                    }}
+                  >
+                    <X />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+          <p className="hint">
+            {t.postedBy} <strong>{user.name}</strong> · {user.email}
+            <br />
+            {t.teamContact}
           </p>
-          <button className="button" disabled={busy}>
-            {busy ? t.publishing : t.publish}
-            <ArrowRight />
-          </button>
-        </div>
-      </fieldset>
-    </form>
+          {error && (
+            <div className="alert" role="alert">
+              {t[error as keyof Dictionary] || t.genericError}
+            </div>
+          )}
+          <div className="submit-row">
+            <p className="hint" role="status">
+              {saved ? t.draftSaved : ''}
+            </p>
+            <button className="button" disabled={busy}>
+              {busy ? t.publishing : t.publish}
+              <ArrowRight />
+            </button>
+          </div>
+        </fieldset>
+      </form>
+      <aside className="ticket-preview">
+        <Ticket
+          preview
+          label={t.preview}
+          title={
+            values.position?.trim() || instrumentName(values.instrument, locale) || t.instrument
+          }
+          instrument={values.instrument}
+          ensemble={ensemble.name}
+          venue={values.venue || t.venue}
+          when={
+            <>
+              {values.date ? dateLabel(values.date + 'T12:00:00Z', locale) : t.date} ·{' '}
+              {values.call_time || t.callTime}
+            </>
+          }
+        />
+      </aside>
+    </>
   );
 }

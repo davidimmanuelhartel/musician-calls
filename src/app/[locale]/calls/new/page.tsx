@@ -52,11 +52,6 @@ export default async function NewCall({
             phone: profile.phone || '',
           }}
         />
-        <aside className="aside-note">
-          <h3>{ensemble.name}</h3>
-          <p>{t.savedDetails}</p>
-          <p>{t.callOnlyChanges}</p>
-        </aside>
       </div>
     </div>
   );

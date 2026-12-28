@@ -18,7 +18,7 @@ export default async function Login({
   const t = dictionary(locale);
   return (
     <div className="login">
-      <p className="eyebrow">TUTTI / {t.dashboard}</p>
+      <p className="eyebrow">{t.privateEnsemble}</p>
       <h1>{t.loginTitle}</h1>
       <p>{t.loginIntro}</p>
       <LoginForm

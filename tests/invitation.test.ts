@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { invitationDrafts } from '../src/lib/invitation';
+import { substituteSchema } from '../src/lib/substitutes';
+
+const call = {
+  id: 'call',
+  ensemble_id: 'ensemble',
+  ensemble_name: 'Jazz & Co',
+  instrument: 'violin',
+  position: null,
+  call_at: '2030-07-01T14:30:00Z',
+};
+const contact = { name: 'Søren', email: 'violin+one@example.org', phone: '+45 12-34-56-78' };
+const link = 'https://example.org/da/calls/call?invite=private';
+
+test('a contact needs an email or a phone', () => {
+  const base = { name: 'Søren', instrument: 'violin', id: crypto.randomUUID() };
+  assert.equal(substituteSchema.safeParse(base).success, false);
+  assert.equal(substituteSchema.parse({ ...base, email: contact.email }).phone, '');
+  assert.equal(substituteSchema.parse({ ...base, phone: contact.phone }).email, '');
+  assert.equal(substituteSchema.safeParse({ ...base, phone: '...' }).success, false);
+});
+test('Danish email and SMS carry the same personal link and local time', () => {
+  const drafts = invitationDrafts('da', call, contact, link, false);
+  const mail = new URL(drafts.email!);
+  assert.equal(decodeURIComponent(mail.pathname), contact.email);
+  assert.match(mail.searchParams.get('subject')!, /Jazz & Co/);
+  const body = mail.searchParams.get('body')!;
+  assert.match(body, /Hej Søren.*16[.:]30/);
+  assert.ok(body.endsWith(link));
+  assert.match(drafts.sms!, /^sms:\+4512345678\?body=/);
+  assert.equal(new URL(drafts.sms!).searchParams.get('body'), body);
+});
+test('only available channels are offered and iOS uses its SMS separator', () => {
+  const email = invitationDrafts('en', call, { ...contact, phone: '' }, link, false);
+  assert.equal(email.sms, null);
+  assert.match(new URL(email.email!).searchParams.get('body')!, /Hi Søren/);
+  const sms = invitationDrafts('en', call, { ...contact, email: null }, link, true);
+  assert.equal(sms.email, null);
+  assert.match(sms.sms!, /^sms:\+4512345678&body=/);
+});

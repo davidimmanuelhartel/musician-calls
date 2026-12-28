@@ -1,3 +1,4 @@
+import { CallTicket } from '@/components/call-ticket';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -37,26 +38,61 @@ export default async function Detail({
   const status = callStatus(call);
   return (
     <div className="page">
-      <Link className="back" href={`/${locale}`}>
+      <Link className="back" href={own ? `/${locale}/ensembles/${call.ensemble_id}` : `/${locale}`}>
         <ArrowLeft />
-        {t.back}
+        {own ? t.backToCalls : t.back}
       </Link>
       {own && query.published === '1' && (
         <div className="alert success notice-row">
           <div>
             <strong>{t.published} ✓</strong>
-            <p>{t.shareText}</p>
+            {status === 'open' && (
+              <a className="text-link" href="#invite">
+                {t.contactSubstitutes} ↓
+              </a>
+            )}
           </div>
         </div>
       )}
       <div className="detail-layout">
-        <div>
-          <div className="detail-title">
-            <span className={`badge ${status}`}>{t[status]}</span>
-            <h1>{call.position || instrumentName(call.instrument, locale)}</h1>
-            <p>{call.ensemble_name}</p>
-            <span className="instrument-tag">{instrumentName(call.instrument, locale)}</span>
-          </div>
+        <CallTicket call={call} locale={locale} />
+        <div className="call-actions">
+          {own ? (
+            status === 'open' ? (
+              <InviteSubstitutes
+                locale={locale}
+                call={{
+                  id,
+                  ensemble_id: call.ensemble_id,
+                  ensemble_name: call.ensemble_name,
+                  position: call.position,
+                  instrument: call.instrument,
+                  call_at: call.call_at,
+                }}
+                substitutes={substitutes}
+              />
+            ) : (
+              <p>{t.closedText}</p>
+            )
+          ) : (
+            <ResponseForm
+              locale={locale}
+              callId={id}
+              open={status === 'open'}
+              inviteToken={query.invite!}
+              recipient={recipient!}
+            />
+          )}
+          {own && (
+            <Link className="button secondary" href={`/${locale}/dashboard/${id}`}>
+              {t.viewResponses}
+              <ArrowUpRight />
+            </Link>
+          )}
+        </div>
+        <section className="call-info">
+          <h2>{t.callDetails}</h2>
+          <p>{instrumentName(call.instrument, locale)}</p>
           <div className="facts">
             <div className="fact">
               <CalendarDays />
@@ -132,35 +168,7 @@ export default async function Detail({
               </div>
             </section>
           )}
-          {own && (
-            <Link className="button secondary" href={`/${locale}/dashboard/${id}`}>
-              {t.viewResponses}
-              <ArrowUpRight />
-            </Link>
-          )}
-        </div>
-        <div>
-          {own ? (
-            status === 'open' ? (
-              <InviteSubstitutes
-                locale={locale}
-                callId={id}
-                ensembleId={call.ensemble_id}
-                substitutes={substitutes}
-              />
-            ) : (
-              <p>{t.closedText}</p>
-            )
-          ) : (
-            <ResponseForm
-              locale={locale}
-              callId={id}
-              open={status === 'open'}
-              inviteToken={query.invite!}
-              recipient={recipient!}
-            />
-          )}
-        </div>
+        </section>
       </div>
     </div>
   );

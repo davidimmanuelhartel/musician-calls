@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { dictionary, isLocale } from '@/lib/i18n';
@@ -23,8 +24,9 @@ export default async function EditEnsemble({
     .eq('id', user.id)
     .single();
   return (
-    <div className="page">
+    <div className="page editor">
       <Link className="back" href={`/${locale}/ensembles/${id}`}>
+        <ArrowLeft />
         {t.ensembleBack}
       </Link>
       <div className="page-title">
@@ -32,7 +34,7 @@ export default async function EditEnsemble({
         <h1>{t.editEnsemble}</h1>
         <p>{t.profileIntro}</p>
       </div>
-      <div style={{ maxWidth: 740 }}>
+      <div>
         <EnsembleForm
           locale={locale}
           ensemble={ensemble}

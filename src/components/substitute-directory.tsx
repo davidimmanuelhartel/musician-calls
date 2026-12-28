@@ -78,6 +78,7 @@ export function SubstituteDirectory({
           }}
         >
           <fieldset disabled={busy} style={{ border: 0, padding: 0, minWidth: 0 }}>
+            <p className="hint">{t.contactHint}</p>
             <div className="form-grid">
               <label className="field">
                 {t.substituteName} *
@@ -104,21 +105,20 @@ export function SubstituteDirectory({
                 </select>
               </label>
               <label className="field">
-                {t.phone} *
+                {t.phone}
                 <input
                   type="tel"
-                  required
+                  required={!values.email}
                   maxLength={40}
                   value={values.phone}
                   onChange={(e) => setValues({ ...values, phone: e.target.value })}
                 />
               </label>
               <label className="field">
-                <span className="field-label">
-                  {t.email} <small>{t.optional}</small>
-                </span>
+                <span className="field-label">{t.email}</span>
                 <input
                   type="email"
+                  required={!values.phone}
                   maxLength={254}
                   value={values.email}
                   onChange={(e) => setValues({ ...values, email: e.target.value })}
@@ -150,7 +150,7 @@ export function SubstituteDirectory({
             <strong>{s.name}</strong>
             <p className="hint">{instrumentName(s.instrument, locale)}</p>
             <div className="contact-links">
-              <a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`}>{s.phone}</a>
+              {s.phone && <a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`}>{s.phone}</a>}
               {s.email && <a href={`mailto:${s.email}`}>{s.email}</a>}
             </div>
           </div>

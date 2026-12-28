@@ -458,6 +458,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      prepare_invitation: {
+        Args: { target_call: string; recipient: string; expected_email: string; expected_phone: string; replace_existing: boolean }
+        Returns: string
+      }
       invite_substitute: {
         Args: { call_id: string; substitute: string }
         Returns: string

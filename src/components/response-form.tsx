@@ -114,19 +114,6 @@ export function ResponseForm({
             </label>
             <label className="field">
               <span className="field-label">
-                {t.phone} <small>{t.optional}</small>
-              </span>
-              <input
-                name="phone"
-                type="tel"
-                autoComplete="tel"
-                maxLength={40}
-                readOnly
-                value={recipient.phone}
-              />
-            </label>
-            <label className="field">
-              <span className="field-label">
                 {t.message} <small>{t.optional}</small>
               </span>
               <textarea name="message" maxLength={2000} />
