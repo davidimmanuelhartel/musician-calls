@@ -60,23 +60,26 @@ export default async function EnsemblePage({
   };
   const renderCall = (call: (typeof calls)[number]) => {
     const rows = call.responses;
+    const status = callStatus(call, now);
     return (
       <Link
-        className="dashboard-row tappable"
+        className="dashboard-row request-row"
         key={call.id}
         href={`/${locale}/dashboard/${call.id}`}
       >
-        <div>
-          <h3>
-            {call.direct_recipient
-              ? names.get(call.direct_recipient) || t.removedPlayer
-              : callPart(call, locale)}
-          </h3>
-          {call.direct_recipient && <p>{callPart(call, locale)}</p>}
+        <div className="request-summary">
+          <div className="request-person">
+            <h3>
+              {call.direct_recipient
+                ? names.get(call.direct_recipient) || t.removedPlayer
+                : callPart(call, locale)}
+            </h3>
+            {call.direct_recipient && <span>{callPart(call, locale)}</span>}
+          </div>
           <p>
             {dateLabel(call.call_at, locale)} · {timeRange(call, locale)}
           </p>
-          {!!rows.length && (
+          {!!rows.length && !(call.direct_recipient && status === 'filled') && (
             <p>
               <strong>
                 {(['available', 'maybe', 'unavailable'] as const)
@@ -101,7 +104,7 @@ export default async function EnsemblePage({
           )}
         </div>
         <div className="dashboard-actions">
-          <span className={`badge ${callStatus(call, now)}`}>{t[callStatus(call, now)]}</span>
+          <span className={`badge ${status}`}>{t[status]}</span>
           <span className="button secondary small">
             {t.viewResponses}
             <ArrowUpRight />
