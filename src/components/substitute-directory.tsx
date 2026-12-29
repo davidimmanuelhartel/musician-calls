@@ -1,9 +1,10 @@
 'use client';
 import Image from 'next/image';
-import { Mail, Phone, Pencil, Music } from 'lucide-react';
+import { Mail, Phone, Pencil, Music, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
 import { instrumentArt } from '@/lib/instrument-art';
 import { QuickRequest, type RequestVenue } from './quick-request';
-import { useState } from 'react';
+import { directoryGroups, searchDirectory } from '@/lib/directory';
+import { useMemo, useRef, useState } from 'react';
 import { dictionary, instruments, type Locale } from '@/lib/i18n';
 import { type Substitute, substituteSchema } from '@/lib/substitutes';
 import { saveSubstitute, removeSubstitute } from '@/app/substitute-actions';
@@ -23,6 +24,10 @@ export function SubstituteDirectory({
   substitutes: Substitute[];
 }) {
   const ensembleId = ensemble.id;
+  const [query, setQuery] = useState('');
+  const [instrument, setInstrument] = useState('');
+  const directory = useRef<HTMLElement>(null);
+  const search = useRef<HTMLInputElement>(null);
   const [sent, setSent] = useState('');
   const [player, setPlayer] = useState<Substitute | null>(null);
   const t = dictionary(locale);
@@ -54,20 +59,35 @@ export function SubstituteDirectory({
     });
     setError('');
   }
-  const groups = Object.entries(instruments)
-    .map(([key, names]) => ({
-      key,
-      label: names[locale === 'da' ? 1 : 0],
-      rows: substitutes.filter((s) => s.instrument === key),
-    }))
-    .filter((group) => group.rows.length)
-    .sort(
-      (a, b) =>
-        Number(b.key === preferred) - Number(a.key === preferred) ||
-        a.label.localeCompare(b.label, locale),
-    );
+  const groups = useMemo(
+    () => directoryGroups(substitutes, locale, preferred),
+    [substitutes, locale, preferred],
+  );
+  const active = groups.find((group) => group.key === instrument);
+  const matches = searchDirectory(groups, query, active?.key || '');
+  const count = matches.reduce((total, group) => total + group.rows.length, 0);
+  // The toolbar stays pinned while scrolling. Start each filter at the first match.
+  function showFirst() {
+    const list = directory.current;
+    if (list && list.getBoundingClientRect().top < 0)
+      list.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+  function changeQuery(value: string) {
+    showFirst();
+    setQuery(value);
+  }
+  function changeInstrument(value: string) {
+    showFirst();
+    setInstrument(value);
+  }
+  function reset() {
+    showFirst();
+    setQuery('');
+    setInstrument('');
+    search.current?.focus();
+  }
   return (
-    <section className="directory">
+    <section className="directory" ref={directory}>
       {player && (
         <QuickRequest
           player={player}
@@ -82,20 +102,93 @@ export function SubstituteDirectory({
           close={() => setPlayer(null)}
         />
       )}
-      <div className="section-head">
-        <h2>
-          {t.substitutes} ({substitutes.length})
+      <div className={editing || !substitutes.length ? 'section-head' : 'directory-bar'}>
+        <h2 className={!editing && substitutes.length ? 'sr-only' : undefined}>
+          {editing
+            ? substitutes.some((s) => s.id === editing)
+              ? t.editSubstitute
+              : t.addSubstitute
+            : t.substitutes}
         </h2>
+        {!editing && substitutes.length > 0 && (
+          <>
+            <div className="directory-search">
+              <Search size={18} aria-hidden="true" />
+              <input
+                ref={search}
+                type="search"
+                autoComplete="off"
+                placeholder={t.directorySearch}
+                aria-label={t.directorySearch}
+                value={query}
+                onChange={(e) => changeQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') reset();
+                }}
+              />
+              <span role="status" aria-atomic="true">
+                {count}
+                {count !== substitutes.length && ' / ' + substitutes.length}
+                <span className="sr-only"> {t.substitutes}</span>
+              </span>
+              {query && (
+                <button
+                  type="button"
+                  aria-label={t.clearSearch}
+                  onClick={() => {
+                    changeQuery('');
+                    search.current?.focus();
+                  }}
+                >
+                  <X size={17} />
+                </button>
+              )}
+            </div>
+            {groups.length > 1 && (
+              <div className="directory-filter" data-active={!!active}>
+                <SlidersHorizontal size={18} aria-hidden="true" />
+                <select
+                  aria-label={t.instrument}
+                  value={active?.key || ''}
+                  onChange={(e) => changeInstrument(e.target.value)}
+                >
+                  <option value="">{t.allInstruments}</option>
+                  {groups.map((group) => (
+                    <option key={group.key} value={group.key}>
+                      {group.label} ({group.rows.length})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </>
+        )}
         {!editing && (
           <button
             type="button"
-            className={substitutes.length ? 'button secondary small' : 'button small'}
+            className={substitutes.length ? 'button secondary small directory-add' : 'button small'}
+            aria-label={t.addSubstitute}
+            title={t.addSubstitute}
             onClick={() => edit()}
           >
-            {t.addSubstitute}
+            <Plus aria-hidden="true" />
+            <span>{t.addSubstitute}</span>
+          </button>
+        )}
+        {!editing && active && groups.length > 1 && (
+          <button type="button" className="active-instrument" onClick={() => changeInstrument('')}>
+            {active.label} <X size={14} />
           </button>
         )}
       </div>
+      {!editing && substitutes.length > 0 && !count && (
+        <div className="no-players">
+          <p>{t.noMatches}</p>
+          <button className="text-link" type="button" onClick={reset}>
+            {t.resetFilters}
+          </button>
+        </div>
+      )}
       {sent && (
         <div role="status" className="alert success">
           <strong>✓ {t.requestSent}</strong>
@@ -133,6 +226,7 @@ export function SubstituteDirectory({
               <label className="field">
                 {t.substituteName} *
                 <input
+                  autoFocus
                   required
                   maxLength={100}
                   value={values.name}
@@ -203,9 +297,9 @@ export function SubstituteDirectory({
       )}
       {!editing && !substitutes.length && <p className="hint">{t.noSubstitutes}</p>}
       {!editing &&
-        groups.map(({ key, label, rows }) => {
+        matches.map(({ key, label, rows }) => {
           const art = instrumentArt(key);
-          return rows.map((s) => (
+          return rows.map(({ player: s }) => (
             <article className="substitute-row" key={s.id}>
               <span className="player">
                 <span className="player-instrument" aria-hidden="true">
