@@ -1,4 +1,5 @@
 'use client';
+import { UserMinus, UserPlus } from 'lucide-react';
 import { MemberPart } from './member-part';
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -11,8 +12,11 @@ export function InviteMembers({ locale, ensembleId }: { locale: Locale; ensemble
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   return (
-    <section className="form-panel">
-      <h2>{t.inviteMembers}</h2>
+    <details className="member-invite">
+      <summary className="button secondary small">
+        <UserPlus size={16} aria-hidden="true" />
+        {t.inviteMembers}
+      </summary>
       <p className="hint">{t.inviteHint}</p>
       <button
         type="button"
@@ -54,7 +58,7 @@ export function InviteMembers({ locale, ensembleId }: { locale: Locale; ensemble
           {t[error as keyof Dictionary] || t.genericError}
         </div>
       )}
-    </section>
+    </details>
   );
 }
 export function JoinEnsemble({
@@ -149,8 +153,13 @@ export function RemoveMember({
   const [error, setError] = useState('');
   return (
     <>
-      <button className="button secondary small" onClick={() => dialog.current?.showModal()}>
-        {t.removeMember}
+      <button
+        className="member-action"
+        title={t.removeMember}
+        aria-label={t.removeMember + ' · ' + name}
+        onClick={() => dialog.current?.showModal()}
+      >
+        <UserMinus size={17} aria-hidden="true" />
       </button>
       <dialog ref={dialog} aria-labelledby={`remove-${memberId}`}>
         <h2 id={`remove-${memberId}`}>{t.removeMemberTitle}</h2>

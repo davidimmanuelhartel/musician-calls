@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { SubstituteDirectory } from '@/components/substitute-directory';
 import { readSeating, chairLabel, ensembleTypes, type EnsembleType } from '@/lib/seating';
 import { notFound, redirect } from 'next/navigation';
-import { UserRound, ArrowUpRight, ArrowLeft, LockKeyhole } from 'lucide-react';
+import { UserRound, ArrowUpRight, ArrowLeft, LockKeyhole, Pencil } from 'lucide-react';
 import { dictionary, isLocale, callPart } from '@/lib/i18n';
 import { currentUser, supabaseServer } from '@/lib/supabase/server';
 import { getEnsemble, ensembleCalls, getRoster, getSubstitutes } from '@/lib/data';
@@ -206,7 +206,10 @@ export default async function EnsemblePage({
             </div>
           ),
           members: (
-            <>
+            <section className="member-list">
+              <h2>
+                {t.members} ({members.length})
+              </h2>
               {owner && (
                 <InviteMembers
                   key={members.map((member) => member.user_id).join(':')}
@@ -214,27 +217,26 @@ export default async function EnsemblePage({
                   ensembleId={id}
                 />
               )}
-              <section className="form-panel">
-                <h2>
-                  {t.members} ({members.length})
-                </h2>
+              <div>
                 {members.map((member) => (
                   <div className="member-row" key={member.user_id}>
-                    <div>
+                    <div className="member-name">
                       <strong>{member.name}</strong>
-                      <p className="hint">
-                        {member.instrument && (
-                          <>{partLabel(member.instrument, member.part_number, locale)} · </>
-                        )}
-                        {member.user_id === ensemble.owner_id ? t.owner : t.member}
-                      </p>
+                      {member.instrument && (
+                        <span>{partLabel(member.instrument, member.part_number, locale)}</span>
+                      )}
+                      {member.user_id === ensemble.owner_id && <small>{t.owner}</small>}
                     </div>
                     {member.user_id === user.id && (
                       <Link
-                        className="button secondary small"
+                        className="member-action"
+                        title={member.instrument ? t.editPart : t.addPart}
                         href={`/${locale}/profile?ensemble=${id}&view=members`}
                       >
-                        {member.instrument ? t.editPart : t.addPart}
+                        <Pencil size={16} aria-hidden="true" />
+                        <span className={member.instrument ? 'sr-only' : undefined}>
+                          {member.instrument ? t.editPart : t.addPart}
+                        </span>
                       </Link>
                     )}
                     {owner && member.user_id !== user.id && (
@@ -247,8 +249,8 @@ export default async function EnsemblePage({
                     )}
                   </div>
                 ))}
-              </section>
-            </>
+              </div>
+            </section>
           ),
           settings: (
             <>

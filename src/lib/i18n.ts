@@ -121,7 +121,7 @@ export const en = {
   members: 'Members',
   owner: 'Owner',
   member: 'Member',
-  inviteMembers: 'Invite your orchestra',
+  inviteMembers: 'Invite',
   generateInvite: 'Create invite link',
   replaceInvite: 'Replace invite link',
   inviteHint:
@@ -421,7 +421,7 @@ export const da: Dictionary = {
   members: 'Medlemmer',
   owner: 'Ejer',
   member: 'Medlem',
-  inviteMembers: 'Inviter dit orkester',
+  inviteMembers: 'Inviter',
   generateInvite: 'Opret invitationslink',
   replaceInvite: 'Udskift invitationslink',
   inviteHint:

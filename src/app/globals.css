@@ -912,6 +912,82 @@ dialog p {
   font-weight: 600;
   font-size: 14px;
 }
+.member-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.member-list h2 {
+  grid-area: 1 / 1;
+  align-self: start;
+  font-size: 19px;
+  line-height: 44px;
+  margin: 0;
+}
+.member-list:has(.member-invite) h2 {
+  margin-right: 112px;
+}
+.member-invite {
+  grid-area: 1 / 1;
+}
+.member-invite summary.button {
+  display: flex;
+  width: fit-content;
+  margin-left: auto;
+  min-height: 44px;
+  padding: 6px 12px;
+}
+.member-invite summary::-webkit-details-marker {
+  display: none;
+}
+.member-invite[open] {
+  margin-bottom: 12px;
+}
+.member-list .member-row {
+  padding: 5px 0;
+  min-height: 54px;
+  gap: 8px;
+}
+.member-name {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.member-name strong {
+  font-size: 17px;
+  color: var(--ink);
+}
+.member-name small {
+  font-size: 12px;
+}
+.member-action {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.member-action:hover,
+.member-action:focus-visible {
+  color: var(--ink);
+  background: #f6f5f2;
+  border-radius: 8px;
+}
+@media (max-width: 480px) {
+  .member-name strong {
+    width: 100%;
+    font-size: 16px;
+  }
+  .member-action {
+    max-width: 100px;
+  }
+}
 .member-row {
   display: flex;
   align-items: center;

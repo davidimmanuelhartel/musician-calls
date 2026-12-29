@@ -14,7 +14,7 @@ export function defaultConfirmationMessage(name: string, locale: Locale) {
 export function defaultInvitationMessage(name: string, locale: Locale) {
   const first = name.trim().split(/\s+/)[0];
   return locale === 'da'
-    ? `Hej ${first}, kan du vikariere for mig? På forhånd tak!`
+    ? `Hej ${first}, kan du spille i stedet for mig?`
     : `Hi ${first}, could you cover for me? I’d really appreciate it!`;
 }
 
@@ -35,27 +35,24 @@ export function invitationDrafts(
   const date = dateLabel(call.call_at, locale);
   const time = timeRange(call, locale);
   const subject = [call.ensemble_name, part, date].join(' · ').replace(/[\r\n]/g, ' ');
-  const message =
-    locale === 'da'
-      ? `Hej ${contact.name}, kan du vikariere hos ${call.ensemble_name} (${part}) ${date} kl. ${time}?\r\n\r\nSe detaljer og svar på dit personlige link:\r\n${url}`
+  const manual = details?.message;
+  let message: string;
+  if (locale === 'da' || manual !== undefined) {
+    message = [
+      manual ?? defaultInvitationMessage(contact.name, locale),
+      subject + ' · ' + time,
+      details?.venue,
+      (locale === 'da' ? 'Svar her: ' : 'Reply here: ') + url,
+      details?.sender,
+    ]
+      .filter(Boolean)
+      .join('\r\n\r\n');
+  } else {
+    message = details
+      ? `Hi ${contact.name}, can you cover for me in ${call.ensemble_name} (${part}) on ${date} at ${time}?\r\n${details.venue}\r\n\r\nReply here: ${url}\r\n\r\n${details.sender}`
       : `Hi ${contact.name}, can you play with ${call.ensemble_name} (${part}) on ${date} at ${time}?\r\n\r\nView details and reply using your personal link:\r\n${url}`;
-  const body = encodeURIComponent(
-    details?.message !== undefined
-      ? [
-          details.message,
-          subject + ' · ' + time,
-          details.venue,
-          (locale === 'da' ? 'Svar her: ' : 'Reply here: ') + url,
-          details.sender,
-        ]
-          .filter(Boolean)
-          .join('\r\n\r\n')
-      : details
-        ? locale === 'da'
-          ? `Hej ${contact.name}, kan du vikariere for mig i ${call.ensemble_name} (${part}) ${date} kl. ${time}?\r\n${details.venue}\r\n\r\nSvar her: ${url}\r\n\r\n${details.sender}`
-          : `Hi ${contact.name}, can you cover for me in ${call.ensemble_name} (${part}) on ${date} at ${time}?\r\n${details.venue}\r\n\r\nReply here: ${url}\r\n\r\n${details.sender}`
-        : message,
-  );
+  }
+  const body = encodeURIComponent(message);
   const phone = contact.phone.replace(/[^+\d]/g, '');
   return {
     email: contact.email

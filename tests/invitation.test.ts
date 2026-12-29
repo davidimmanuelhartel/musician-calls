@@ -28,7 +28,8 @@ test('Danish email and SMS carry the same personal link and local time', () => {
   assert.equal(decodeURIComponent(mail.pathname), contact.email);
   assert.match(mail.searchParams.get('subject')!, /Jazz & Co/);
   const body = mail.searchParams.get('body')!;
-  assert.match(body, /Hej Søren.*16[.:]30/);
+  assert.ok(body.startsWith('Hej Søren, kan du spille i stedet for mig?\r\n\r\n'));
+  assert.match(body, /16[.:]30/);
   assert.ok(body.endsWith(link));
   assert.match(drafts.sms!, /^sms:\+4512345678\?body=/);
   assert.equal(new URL(drafts.sms!).searchParams.get('body'), body);
@@ -84,6 +85,8 @@ test('manual drafts include a numbered part with the instrument', () => {
     false,
     { sender: 'Ada', venue: 'Hall', message: 'Hej!' },
   );
-  for (const url of [drafts.email, drafts.sms])
-    assert.match(new URL(url!).searchParams.get('body')!, /Basun 2/);
+  for (const url of [drafts.email, drafts.sms]) {
+    const body = new URL(url!).searchParams.get('body')!;
+    assert.match(body, /^Hej!\r\n\r\nJazz & Co · Basun 2/);
+  }
 });
