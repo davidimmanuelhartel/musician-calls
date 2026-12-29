@@ -53,6 +53,7 @@
     repeating-radial-gradient(circle, #171717 0 2px, #373737 2px 3px);
 }
 .ticket :is(h1, h2) {
+  font-size: var(--portrait-size);
   line-height: 0.97;
   font-weight: 790;
   letter-spacing: -0.065em;
@@ -297,5 +298,83 @@
   .reply-choices .button {
     font-size: 14px;
     gap: 4px;
+  }
+}
+
+/* A landscape ticket leaves room for the invitation and replies beside it. */
+@media (min-width: 761px) {
+  .detail-layout {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    gap: clamp(32px, 4vw, 60px);
+  }
+  .detail-layout .ticket {
+    border-radius: 20px;
+  }
+  .detail-layout .ticket-face {
+    min-height: 41cqi;
+    padding: 5.5cqi 38cqi 6cqi 6.5cqi;
+  }
+  .detail-layout .ticket-label {
+    max-width: none;
+    font-size: clamp(11px, 2.7cqi, 16px);
+    line-height: 1.3;
+  }
+  .detail-layout .ticket h1 {
+    font-size: var(--landscape-size);
+    margin: 7cqi 0 2cqi;
+    text-wrap: balance;
+  }
+  .detail-layout .ticket h1.split span {
+    display: inline;
+  }
+  .detail-layout .ticket-art,
+  .detail-layout .record {
+    width: 35%;
+    height: 35cqi;
+    right: 3%;
+    top: 50%;
+    transform: translateY(-50%) rotate(-6deg);
+  }
+  .detail-layout .ticket-face p,
+  .detail-layout .ticket-stub {
+    font-size: clamp(16px, 4cqi, 23px);
+  }
+  .detail-layout .ticket-stub {
+    padding-block: 4cqi;
+  }
+  .detail-layout .barcode {
+    height: 10cqi;
+    width: 21%;
+  }
+  .request-dashboard .call-actions {
+    align-self: start;
+  }
+  .request-dashboard .invite-panel h2 {
+    font-size: clamp(28px, 3vw, 38px);
+  }
+  .request-dashboard .responses {
+    margin-top: 26px;
+    padding-top: 22px;
+  }
+  .request-dashboard .responses:first-child {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .request-dashboard .responses > h2 {
+    margin-bottom: 12px;
+  }
+  .request-dashboard .empty {
+    padding: 16px 20px;
+    text-align: left;
+  }
+  .request-dashboard .empty h3 {
+    font-size: 18px;
+  }
+  .request-dashboard .empty p {
+    display: none;
+  }
+  .request-dashboard .view-details {
+    margin-top: 12px;
   }
 }

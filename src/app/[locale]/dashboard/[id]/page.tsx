@@ -63,7 +63,7 @@ export default async function Manage({
           <ArrowLeft />
           {t.ensembleBack}
         </Link>
-        <div className="detail-layout">
+        <div className="detail-layout request-dashboard">
           <div>
             <CallTicket call={call} locale={locale} />
             <Link className="text-link view-details" href={`/${locale}/calls/${id}`}>
@@ -114,51 +114,53 @@ export default async function Manage({
                 }
               />
             )}
+            <section className="responses">
+              <h2 style={{ fontSize: 28 }}>
+                {t.responses} ({responses.length})
+              </h2>
+              {!responses.length && (
+                <div className="empty">
+                  <h3>{t.noResponses}</h3>
+                  <p>{t.noResponsesText}</p>
+                </div>
+              )}
+              {groups
+                .filter((g) => g.rows.length)
+                .map((group) => (
+                  <section key={group.key} style={{ marginTop: 30 }}>
+                    <p className="eyebrow">
+                      {group.label} ({group.rows.length})
+                    </p>
+                    {group.rows.map((r) => (
+                      <article className="response-card" key={r.id}>
+                        <div className="response-head">
+                          <h3>{r.name}</h3>
+                          <span className={`badge ${group.key}`}>{group.label}</span>
+                        </div>
+                        <div className="contact-links">
+                          {r.email && <a href={`mailto:${r.email}`}>{r.email}</a>}
+                          {r.phone && (
+                            <a href={`tel:${r.phone.replace(/[^+\d]/g, '')}`}>{r.phone}</a>
+                          )}
+                        </div>
+                        {r.message && <blockquote>{r.message}</blockquote>}
+                        {status === 'open' && r.availability === 'available' && r.substitute_id && (
+                          <SelectMusician
+                            locale={locale}
+                            callId={id}
+                            responseId={r.id}
+                            name={r.name}
+                            hasEmail={!!matchingEmail(r)}
+                            automatic={canEmailPlayer(matchingEmail(r))}
+                          />
+                        )}
+                      </article>
+                    ))}
+                  </section>
+                ))}
+            </section>
           </div>
         </div>
-        <section className="responses">
-          <h2 style={{ fontSize: 28 }}>
-            {t.responses} ({responses.length})
-          </h2>
-          {!responses.length && (
-            <div className="empty">
-              <h3>{t.noResponses}</h3>
-              <p>{t.noResponsesText}</p>
-            </div>
-          )}
-          {groups
-            .filter((g) => g.rows.length)
-            .map((group) => (
-              <section key={group.key} style={{ marginTop: 30 }}>
-                <p className="eyebrow">
-                  {group.label} ({group.rows.length})
-                </p>
-                {group.rows.map((r) => (
-                  <article className="response-card" key={r.id}>
-                    <div className="response-head">
-                      <h3>{r.name}</h3>
-                      <span className={`badge ${group.key}`}>{group.label}</span>
-                    </div>
-                    <div className="contact-links">
-                      {r.email && <a href={`mailto:${r.email}`}>{r.email}</a>}
-                      {r.phone && <a href={`tel:${r.phone.replace(/[^+\d]/g, '')}`}>{r.phone}</a>}
-                    </div>
-                    {r.message && <blockquote>{r.message}</blockquote>}
-                    {status === 'open' && r.availability === 'available' && r.substitute_id && (
-                      <SelectMusician
-                        locale={locale}
-                        callId={id}
-                        responseId={r.id}
-                        name={r.name}
-                        hasEmail={!!matchingEmail(r)}
-                        automatic={canEmailPlayer(matchingEmail(r))}
-                      />
-                    )}
-                  </article>
-                ))}
-              </section>
-            ))}
-        </section>
       </div>
     </ConfirmationProvider>
   );

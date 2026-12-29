@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import { type Call, callStatus, dateLabel, timeRange } from '@/lib/domain';
 import { dictionary, callPart, type Locale } from '@/lib/i18n';
@@ -47,6 +48,14 @@ export function Ticket({
   const [first, ...rest] = title.split(/\s+/);
   const split = first.length <= 4 && rest.length > 0;
   const longest = Math.max(...title.split(/\s+/).map((word) => word.length));
+  // Keep the part number with its instrument on landscape tickets.
+  const landscapeLength = Math.max(
+    ...title
+      .replace(/\s+(\d+)$/, '\u00a0$1')
+      .split(/ /)
+      .map((word) => word.length),
+  );
+  const landscapeSize = Math.max(5, Math.min(10.64, 90 / landscapeLength));
   const size = Math.max(6, Math.min(title.length > 24 ? 8 : 14, 122 / longest));
   return (
     <article className="ticket">
@@ -65,7 +74,15 @@ export function Ticket({
           <span className="record" aria-hidden="true" />
         )}
         <div className="ticket-label">{label}</div>
-        <Heading className={split ? 'split' : ''} style={{ fontSize: `${size}cqi` }}>
+        <Heading
+          className={split ? 'split' : ''}
+          style={
+            {
+              '--portrait-size': `${size}cqi`,
+              '--landscape-size': `${landscapeSize}cqi`,
+            } as CSSProperties
+          }
+        >
           {split ? (
             <>
               <span>{first}</span> {rest.join(' ')}
